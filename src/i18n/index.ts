@@ -2,8 +2,9 @@ import en, { type MessageKey } from "./en";
 import si from "./si";
 
 export type { MessageKey };
-export const LOCALES = ["en", "si"] as const;
-export type Locale = (typeof LOCALES)[number];
+/** Sinhala is switched off: the site is English only. The "si" type and Sinhala content in the database are kept so it can be turned back on. */
+export type Locale = "en" | "si";
+export const LOCALES: readonly Locale[] = ["en"];
 export const isLocale = (v: string): v is Locale => (LOCALES as readonly string[]).includes(v);
 export type Messages = Record<MessageKey, string>;
 export const DEFAULTS: Record<Locale, Messages> = { en, si };

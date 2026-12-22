@@ -11,13 +11,6 @@ import { cn, money } from "@/lib/utils";
 
 export type NavLink = { id: string; label: string; href: string; children: { id: string; label: string; href: string }[] };
 
-function LocaleSwitch({ className }: { className?: string }) {
-  const { locale, t } = useStore();
-  const path = usePathname().replace(/^\/(en|si)(?=\/|$)/, "") || "/";
-  const target = locale === "en" ? (path === "/" ? "/si" : `/si${path}`) : path;
-  return <a href={target} hrefLang={locale === "en" ? "si" : "en"} lang={locale === "en" ? "si" : "en"} className={className}>{t("nav.language")}</a>;
-}
-
 function SearchPanel({ close }: { close: () => void }) {
   const { t, to, tx } = useStore();
   const router = useRouter();
@@ -91,7 +84,6 @@ export function Header({ nav, name, logo, announcement }: { nav: NavLink[]; name
                     ))}
                     <li className="mt-4"><DialogClose asChild><Link href={to("/account")} className="block py-2.5">{t("nav.account")}</Link></DialogClose></li>
                     <li><DialogClose asChild><Link href={to("/track-order")} className="block py-2.5">{t("track.title")}</Link></DialogClose></li>
-                    <li><LocaleSwitch className="block py-2.5 font-medium text-burgundy" /></li>
                   </ul>
                 </nav>
               </DialogContent>
@@ -107,7 +99,6 @@ export function Header({ nav, name, logo, announcement }: { nav: NavLink[]; name
             </ul>
           </nav>
           <div className="-mr-3 flex justify-end">
-            <LocaleSwitch className="hidden items-center px-3 hover:text-burgundy xl:flex" />
             <Dialog open={search} onOpenChange={setSearch}>
               <DialogTrigger className={icon} aria-label={t("nav.search")}><Search className="size-[1.35rem]" /></DialogTrigger>
               <DialogContent side="right" title={t("nav.search")} closeLabel={t("nav.close")}><SearchPanel close={() => setSearch(false)} /></DialogContent>

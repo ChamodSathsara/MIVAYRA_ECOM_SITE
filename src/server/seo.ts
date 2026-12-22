@@ -28,7 +28,7 @@ export async function pageMeta(o: { locale: Locale; path: string; title: string;
     title: { absolute: title },
     description,
     keywords: seo.keywords || undefined,
-    alternates: { canonical, languages: seo.canonical ? undefined : { en: abs(path), ...(hasSi ? { si: abs(href("si", path)) } : {}), "x-default": abs(path) } },
+    alternates: { canonical },
     robots: index ? { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } } : { index: false, follow: !o.noindex },
     openGraph: { title, description, url: canonical, siteName: store.name, locale: locale === "si" ? "si_LK" : "en_LK", type: o.type ?? "website", images: [{ url: image }], ...(o.publishedTime ? { publishedTime: o.publishedTime } : {}) } as Metadata["openGraph"],
     twitter: { card: "summary_large_image", title, description, images: [image] },

@@ -2,9 +2,9 @@ import { DISTRICTS } from "@/lib/utils";
 import { PERMISSIONS } from "@/lib/permissions";
 import type { Field, Resource } from "./types";
 
+// The site is English only, so only the English field is shown. (Sinhala columns stay in the database, unused.)
 const both = (name: string, label: string, type: "text" | "textarea" | "html" = "text", required = false): Field[] => [
-  { name: `${name}En`, label: `${label} (English)`, type, required, half: type !== "html" },
-  { name: `${name}Si`, label: `${label} (Sinhala)`, type, half: type !== "html" },
+  { name: `${name}En`, label, type, required },
 ];
 const active: Field = { name: "active", label: "Show on the website", type: "bool", default: true };
 const opts = (o: Record<string, string>) => Object.entries(o).map(([value, label]) => ({ value, label }));
@@ -54,7 +54,7 @@ export const RESOURCES: Resource[] = [
     key: "gift-questions", model: "giftQuestion", label: "Gift finder", one: "question", permission: "marketing", tags: ["content"], title: "textEn", orderBy: bySort, sortable: true,
     intro: "Answers suggest products that share the same tags. An answer with a budget hides anything that costs more.",
     columns: [{ name: "textEn", label: "Question" }, { name: "active", label: "On", kind: "bool" }],
-    fields: [...both("text", "Question", "text", true), { name: "options", label: "Answers", type: "rows", columns: [{ name: "labelEn", label: "Answer (English)", type: "text" }, { name: "labelSi", label: "Answer (Sinhala)", type: "text" }, { name: "tags", label: "Product tags, with commas", type: "text" }, { name: "maxPrice", label: "Budget (Rs.)", type: "number" }] }, active],
+    fields: [...both("text", "Question", "text", true), { name: "options", label: "Answers", type: "rows", columns: [{ name: "labelEn", label: "Answer", type: "text" }, { name: "tags", label: "Product tags, with commas", type: "text" }, { name: "maxPrice", label: "Budget (Rs.)", type: "number" }] }, active],
   },
   {
     key: "delivery", model: "deliveryZone", label: "Delivery charges", one: "delivery zone", permission: "settings", tags: ["settings"], title: "name", orderBy: bySort, sortable: true,

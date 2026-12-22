@@ -1,7 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getCategories, getPages, getPageSeo, getPosts, getSettings } from "@/server/data";
 import { abs } from "@/server/seo";
-import { href } from "@/i18n";
 import { db } from "@/server/db";
 import { unstable_cache } from "next/cache";
 import type { SeoData } from "@/lib/seo-score";
@@ -26,9 +25,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...posts.filter((p) => !p.noindex).map((p) => ({ path: `/blog/${p.slug}`, si: p.hasSi, updated: p.updatedAt, images: p.cover ? [p.cover] : [] })),
     ...pages.filter((p) => !p.noindex).map((p) => ({ path: `/pages/${p.slug}`, si: !!(p.titleSi && p.contentSi), updated: p.updatedAt })),
   ];
-  return rows.flatMap((r) => {
-    const languages = { en: abs(r.path), ...(r.si ? { si: abs(href("si", r.path)) } : {}), "x-default": abs(r.path) };
-    const base = { lastModified: r.updated, alternates: { languages }, images: r.images?.map(abs) };
-    return [{ url: abs(r.path), ...base }, ...(r.si ? [{ url: abs(href("si", r.path)), ...base }] : [])];
-  });
+  // English only: one address per page.
+  return rows.map((r) => ({ url: abs(r.path), lastModified: r.updated, images: r.images?.map(abs) }));
 }

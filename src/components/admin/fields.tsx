@@ -36,7 +36,7 @@ export function RowsInput({ columns, value, onChange }: { columns: RowColumn[]; 
 }
 
 export function SeoPanel({ value, onChange, name, slug, path, body, summary, image, imageAlt, siteUrl, suffix }: { value: SeoData; onChange: (v: SeoData) => void; name: string; slug?: string; path: string; body?: string; summary?: string; image?: string; imageAlt?: string; siteUrl: string; suffix: string }) {
-  const [lang, setLang] = useState<"En" | "Si">("En");
+  const lang = "En";
   const set = (k: keyof SeoData, v: string | boolean) => onChange({ ...value, [k]: v });
   const checks = seoChecklist({ seo: { ...value, titleEn: value.titleEn || (name ? name + suffix : "") }, name, slug, body, image, imageAlt });
   const good = checks.filter((c) => c.ok).length;
@@ -45,7 +45,6 @@ export function SeoPanel({ value, onChange, name, slug, path, body, summary, ima
   return (
     <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
       <div className="grid content-start gap-4">
-        <div role="group" aria-label="Language" className="inline-flex justify-self-start border border-burgundy">{(["En", "Si"] as const).map((l) => <button key={l} type="button" aria-pressed={lang === l} onClick={() => setLang(l)} className="min-h-9 px-4 aria-pressed:bg-burgundy aria-pressed:text-gold">{l === "En" ? "English" : "Sinhala"}</button>)}</div>
         <Wrap label="SEO title" hint={count(value[`title${lang}`], 25, 60)}><Input value={value[`title${lang}`] ?? ""} placeholder={title} onChange={(e) => set(`title${lang}`, e.target.value)} /></Wrap>
         <Wrap label="Meta description" hint={count(value[`desc${lang}`], 80, 160)}><Textarea rows={3} value={value[`desc${lang}`] ?? ""} onChange={(e) => set(`desc${lang}`, e.target.value)} /></Wrap>
         <Wrap label="Target keywords" hint="Most important first, with commas between them."><Input value={value.keywords ?? ""} onChange={(e) => set("keywords", e.target.value)} /></Wrap>
@@ -54,7 +53,7 @@ export function SeoPanel({ value, onChange, name, slug, path, body, summary, ima
         <Check label="Hide this page from search engines" checked={!!value.noindex} onChange={(e) => set("noindex", e.target.checked)} />
       </div>
       <div className="grid content-start gap-5">
-        <div className="border bg-white p-4 [font-family:Arial,sans-serif]"><p className="mb-2 text-sm text-muted">Search preview</p><p className="truncate text-sm text-[#202124]">{siteUrl}{lang === "Si" ? "/si" : ""}{path}</p><p className="line-clamp-1 text-xl text-[#1a0dab]">{title.length > 62 ? title.slice(0, 60) + "…" : title}</p><p className="line-clamp-2 text-sm text-[#4d5156]">{desc.length > 160 ? desc.slice(0, 158) + "…" : desc}</p></div>
+        <div className="border bg-white p-4 [font-family:Arial,sans-serif]"><p className="mb-2 text-sm text-muted">Search preview</p><p className="truncate text-sm text-[#202124]">{siteUrl}{path}</p><p className="line-clamp-1 text-xl text-[#1a0dab]">{title.length > 62 ? title.slice(0, 60) + "…" : title}</p><p className="line-clamp-2 text-sm text-[#4d5156]">{desc.length > 160 ? desc.slice(0, 158) + "…" : desc}</p></div>
         <div className="border p-4"><p className="font-medium">SEO checklist: {good} of {checks.length}</p><progress value={good} max={checks.length} aria-label="SEO score" className="mt-2 h-1.5 w-full appearance-none [&::-moz-progress-bar]:bg-ok [&::-webkit-progress-bar]:bg-blush [&::-webkit-progress-value]:bg-ok" />
           <ul className="mt-3 grid gap-2">{checks.map((c) => <li key={c.label} className="flex gap-2">{c.ok ? <Tick className="mt-1 size-4 shrink-0 text-ok" aria-label="Done" /> : <CircleAlert className="mt-1 size-4 shrink-0 text-[#9a6a10]" aria-label="To do" />}<span className={cn(c.ok && "text-muted")}>{c.label}{!c.ok && <span className="block text-sm text-muted">{c.hint}</span>}</span></li>)}</ul></div>
       </div>
