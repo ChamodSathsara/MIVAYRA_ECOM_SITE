@@ -41,7 +41,7 @@ export function HeroSlider({ slides }: { slides: Slide[] }) {
         </div>
       </div>
       {slides.length > 1 && (
-        <div className="absolute bottom-3 right-3 flex text-gold md:bottom-6 md:right-8">
+        <div className="absolute bottom-3 right-20 flex text-gold md:bottom-6 md:right-28">
           <button className="grid size-11 place-items-center hover:bg-gold hover:text-wine" aria-label={t("list.prev")} onClick={() => go(-1)}><ChevronLeft /></button>
           <button className="grid size-11 place-items-center hover:bg-gold hover:text-wine" aria-label={t("list.next")} onClick={() => go(1)}><ChevronRight /></button>
         </div>
