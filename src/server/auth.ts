@@ -6,6 +6,7 @@ import { cache } from "react";
 import { headers } from "next/headers";
 import { db } from "./db";
 import { rateLimit } from "./rate-limit";
+import { sendWelcome } from "./mail";
 import type { Permission } from "@/lib/permissions";
 
 declare module "next-auth" {
@@ -47,7 +48,11 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       const existing = await db.user.findUnique({ where: { email } });
       // Staff always use their password, and a password account is never taken over silently.
       if (existing && (existing.disabled || existing.role === "STAFF" || existing.passwordHash)) return false;
-      const row = existing ?? (await db.user.create({ data: { email, name: profile.name ?? email } }));
+      let row = existing;
+      if (!row) {
+        row = await db.user.create({ data: { email, name: profile.name ?? email } });
+        sendWelcome(email, row.name);
+      }
       user.id = row.id;
       return true;
     },

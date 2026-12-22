@@ -12,7 +12,7 @@ import { changeStatus, OrderError, placeOrder, zoneFor } from "../orders";
 import { getProduct, getSettings, refresh } from "../data";
 import { recountReviews } from "../reviews";
 import { store } from "../storage";
-import { mailReady, sendMail } from "../mail";
+import { mailReady, sendMail, sendWelcome } from "../mail";
 import { SITE_URL } from "../seo";
 import { payhereReady } from "@/lib/payhere";
 import { DISTRICTS, money, normalisePhone } from "@/lib/utils";
@@ -274,6 +274,7 @@ export async function register(input: { name: string; email: string; password: s
   const email = p.data.email.toLowerCase();
   if (await db.user.count({ where: { email } })) return fail("account.exists");
   await db.user.create({ data: { name: p.data.name, email, phone: p.data.phone || null, passwordHash: await bcrypt.hash(p.data.password, 11) } });
+  sendWelcome(email, p.data.name);
   const r = await login(email, p.data.password);
   return r.ok ? { ok: true } : r;
 }
