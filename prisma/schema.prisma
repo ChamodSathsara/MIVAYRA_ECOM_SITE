@@ -1,0 +1,803 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ───────────── People & access ─────────────
+
+enum UserRole {
+  CUSTOMER
+  STAFF
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  phone        String?
+  passwordHash String?
+  role         UserRole @default(CUSTOMER)
+  adminRoleId  String?
+  adminRole    AdminRole? @relation(fields: [adminRoleId], references: [id])
+  disabled     Boolean  @default(false)
+  /// Bumped on password change so that older sessions stop working.
+  sessionVersion Int    @default(0)
+  adminNote    String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  addresses   Address[]
+  orders      Order[]
+  reviews     Review[]
+  carts       Cart[]
+  wishlist    WishlistItem[]
+  resetTokens PasswordResetToken[]
+}
+
+model AdminRole {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  permissions String[]
+  users       User[]
+  createdAt   DateTime @default(now())
+}
+
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+}
+
+model Address {
+  id       String  @id @default(cuid())
+  userId   String
+  user     User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  label    String
+  name     String
+  phone    String
+  line1    String
+  line2    String?
+  city     String
+  district String
+  isDefault Boolean @default(false)
+
+  @@index([userId])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  userEmail String?
+  action    String
+  entity    String
+  entityId  String?
+  summary   String?
+  data      Json?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([entity, entityId])
+}
+
+model RateLimit {
+  key     String   @id
+  count   Int      @default(1)
+  resetAt DateTime
+}
+
+// ───────────── Catalogue ─────────────
+
+model Category {
+  id        String  @id @default(cuid())
+  slug      String  @unique
+  nameEn    String
+  nameSi    String?
+  descEn    String?
+  descSi    String?
+  image     String?
+  imageAlt  String?
+  hidden    Boolean @default(false)
+  featured  Boolean @default(true)
+  sortOrder Int     @default(0)
+  seo       Json    @default("{}")
+  parentId  String?
+  parent    Category?  @relation("CategoryTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children  Category[] @relation("CategoryTree")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  products   ProductCategory[]
+  promotions Promotion[]
+  coupons    Coupon[]
+  homeSections HomeSection[]
+
+  @@index([parentId, sortOrder])
+}
+
+enum ProductStatus {
+  DRAFT
+  ACTIVE
+  ARCHIVED
+}
+
+model Product {
+  id            String        @id @default(cuid())
+  slug          String        @unique
+  nameEn        String
+  nameSi        String?
+  shortEn       String?
+  shortSi       String?
+  descEn        String?
+  descSi        String?
+  careEn        String?
+  careSi        String?
+  status        ProductStatus @default(DRAFT)
+  /// Whole Sri Lankan rupees.
+  price         Int
+  compareAt     Int?
+  cost          Int           @default(0)
+  tags          String[]
+  keywords      String[]
+  featured      Boolean       @default(false)
+  bestSeller    Boolean       @default(false)
+  giftBoxOk     Boolean       @default(true)
+  videoUrl      String?
+  seo           Json          @default("{}")
+  ratingAvg     Float         @default(0)
+  ratingCount   Int           @default(0)
+  soldCount     Int           @default(0)
+  sizeGuideId   String?
+  sizeGuide     SizeGuide?    @relation(fields: [sizeGuideId], references: [id], onDelete: SetNull)
+  publishedAt   DateTime      @default(now())
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  images      ProductImage[]
+  variants    Variant[]
+  categories  ProductCategory[]
+  reviews     Review[]
+  wishlist    WishlistItem[]
+  bundleItems BundleItem[]
+  related     Product[]  @relation("RelatedProducts")
+  relatedTo   Product[]  @relation("RelatedProducts")
+  posts       BlogPost[] @relation("PostProducts")
+
+  @@index([status, publishedAt])
+}
+
+model ProductCategory {
+  productId  String
+  categoryId String
+  primary    Boolean  @default(false)
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([productId, categoryId])
+  @@index([categoryId])
+}
+
+model ProductImage {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url       String
+  alt       String  @default("")
+  altSi     String?
+  /// When set, the image is shown first for that colour.
+  colorName String?
+  sortOrder Int     @default(0)
+
+  @@index([productId, sortOrder])
+}
+
+model Variant {
+  id         String  @id @default(cuid())
+  productId  String
+  product    Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  sku        String  @unique
+  size       String  @default("One size")
+  colorName  String  @default("")
+  colorNameSi String?
+  colorHex   String  @default("#520E27")
+  price      Int?
+  stock      Int     @default(0)
+  lowStockAt Int     @default(3)
+  active     Boolean @default(true)
+  sortOrder  Int     @default(0)
+
+  cartItems     CartItem[]
+  orderItems    OrderItem[]
+  movements     StockMovement[]
+  purchaseItems PurchaseItem[]
+
+  @@unique([productId, size, colorName])
+}
+
+model SizeGuide {
+  id       String @id @default(cuid())
+  name     String
+  noteEn   String?
+  noteSi   String?
+  /// [{size, bustMin, bustMax, waistMin, waistMax, hipMin, hipMax}] in centimetres
+  rows     Json   @default("[]")
+  sortOrder Int   @default(0)
+  products Product[]
+}
+
+enum ReviewStatus {
+  PENDING
+  APPROVED
+  HIDDEN
+}
+
+model Review {
+  id        String       @id @default(cuid())
+  productId String
+  product   Product      @relation(fields: [productId], references: [id], onDelete: Cascade)
+  userId    String?
+  user      User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+  name      String
+  anonymous Boolean      @default(false)
+  rating    Int
+  title     String?
+  body      String
+  images    String[]
+  verified  Boolean      @default(false)
+  status    ReviewStatus @default(PENDING)
+  reply     String?
+  repliedAt DateTime?
+  createdAt DateTime     @default(now())
+
+  @@index([productId, status])
+  @@index([status, createdAt])
+}
+
+// ───────────── Cart & wishlist ─────────────
+
+model Cart {
+  id         String   @id @default(cuid())
+  token      String   @unique
+  userId     String?
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  couponCode String?
+  updatedAt  DateTime @updatedAt
+  items      CartItem[]
+  gifts      CartGift[]
+
+  @@index([userId])
+}
+
+model CartItem {
+  id        String    @id @default(cuid())
+  cartId    String
+  cart      Cart      @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  variantId String
+  variant   Variant   @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  giftId    String?
+  gift      CartGift? @relation(fields: [giftId], references: [id], onDelete: Cascade)
+  qty       Int       @default(1)
+
+  @@index([cartId])
+}
+
+model CartGift {
+  id        String      @id @default(cuid())
+  cartId    String
+  cart      Cart        @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  boxId     String
+  wrapId    String?
+  cardId    String?
+  box       GiftOption  @relation("GiftBox", fields: [boxId], references: [id], onDelete: Cascade)
+  wrap      GiftOption? @relation("GiftWrap", fields: [wrapId], references: [id], onDelete: SetNull)
+  card      GiftOption? @relation("GiftCard", fields: [cardId], references: [id], onDelete: SetNull)
+  toName    String?
+  message   String?
+  items     CartItem[]
+}
+
+model WishlistItem {
+  id        String   @id @default(cuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token     String?
+  createdAt DateTime @default(now())
+
+  @@unique([userId, productId])
+  @@unique([token, productId])
+}
+
+// ───────────── Gifting ─────────────
+
+enum GiftOptionKind {
+  BOX
+  WRAP
+  CARD
+}
+
+model GiftOption {
+  id        String         @id @default(cuid())
+  kind      GiftOptionKind
+  nameEn    String
+  nameSi    String?
+  descEn    String?
+  descSi    String?
+  price     Int            @default(0)
+  image     String?
+  colorHex  String?
+  /// BOX only: how many pieces fit.
+  maxItems  Int            @default(4)
+  active    Boolean        @default(true)
+  sortOrder Int            @default(0)
+
+  boxes CartGift[] @relation("GiftBox")
+  wraps CartGift[] @relation("GiftWrap")
+  cards CartGift[] @relation("GiftCard")
+}
+
+model GiftQuestion {
+  id        String  @id @default(cuid())
+  textEn    String
+  textSi    String?
+  /// [{labelEn, labelSi, tags: "bridal, lace", maxPrice}]
+  options   Json    @default("[]")
+  active    Boolean @default(true)
+  sortOrder Int     @default(0)
+}
+
+// ───────────── Pricing ─────────────
+
+enum CouponType {
+  PERCENT
+  FIXED
+  FREE_DELIVERY
+}
+
+model Coupon {
+  id           String     @id @default(cuid())
+  code         String     @unique
+  description  String?
+  type         CouponType @default(PERCENT)
+  value        Int        @default(0)
+  minSubtotal  Int        @default(0)
+  maxDiscount  Int?
+  categoryId   String?
+  category     Category?  @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  startsAt     DateTime?
+  endsAt       DateTime?
+  usageLimit   Int?
+  perCustomer  Int?
+  usedCount    Int        @default(0)
+  active       Boolean    @default(true)
+  createdAt    DateTime   @default(now())
+}
+
+model Promotion {
+  id         String    @id @default(cuid())
+  nameEn     String
+  nameSi     String?
+  percent    Int
+  /// Empty = applies to the whole store.
+  categoryId String?
+  category   Category? @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  startsAt   DateTime?
+  endsAt     DateTime?
+  active     Boolean   @default(true)
+}
+
+model Bundle {
+  id        String       @id @default(cuid())
+  nameEn    String
+  nameSi    String?
+  descEn    String?
+  descSi    String?
+  percent   Int
+  active    Boolean      @default(true)
+  sortOrder Int          @default(0)
+  items     BundleItem[]
+}
+
+model BundleItem {
+  bundleId  String
+  productId String
+  bundle    Bundle  @relation(fields: [bundleId], references: [id], onDelete: Cascade)
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@id([bundleId, productId])
+}
+
+model DeliveryZone {
+  id           String   @id @default(cuid())
+  name         String
+  districts    String[]
+  fee          Int
+  freeOver     Int?
+  etaEn        String   @default("2–4 working days")
+  etaSi        String?
+  codAvailable Boolean  @default(true)
+  active       Boolean  @default(true)
+  sortOrder    Int      @default(0)
+}
+
+// ───────────── Orders ─────────────
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PACKED
+  SHIPPED
+  DELIVERED
+  CANCELLED
+  RETURNED
+}
+
+enum PaymentMethod {
+  COD
+  BANK_TRANSFER
+  PAYHERE
+}
+
+enum PaymentStatus {
+  UNPAID
+  REVIEW
+  PAID
+  PARTIALLY_REFUNDED
+  REFUNDED
+  FAILED
+}
+
+model Order {
+  id            String        @id @default(cuid())
+  seq           Int           @unique @default(autoincrement())
+  /// Unguessable key for the guest order page.
+  token         String        @unique
+  userId        String?
+  user          User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  source        String        @default("WEB")
+  locale        String        @default("en")
+  status        OrderStatus   @default(PENDING)
+  paymentMethod PaymentMethod
+  paymentStatus PaymentStatus @default(UNPAID)
+
+  name     String
+  email    String?
+  phone    String
+  line1    String
+  line2    String?
+  city     String
+  district String
+
+  surprise       Boolean @default(false)
+  recipientName  String?
+  recipientPhone String?
+  deliveryDate   DateTime?
+  note           String?
+  staffNote      String?
+
+  subtotal       Int
+  bundleDiscount Int     @default(0)
+  couponDiscount Int     @default(0)
+  couponCode     String?
+  deliveryFee    Int
+  total          Int
+  refunded       Int     @default(0)
+
+  courier    String?
+  trackingNo String?
+
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deliveredAt DateTime?
+
+  items    OrderItem[]
+  events   OrderEvent[]
+  payments Payment[]
+  returns  ReturnRequest[]
+  refunds  Refund[]
+
+  @@index([createdAt])
+  @@index([status])
+  @@index([userId])
+  @@index([phone])
+}
+
+model OrderItem {
+  id           String   @id @default(cuid())
+  orderId      String
+  order        Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  variantId    String?
+  variant      Variant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+  productId    String?
+  name         String
+  variantLabel String?
+  sku          String?
+  image        String?
+  unitPrice    Int
+  unitCost     Int      @default(0)
+  qty          Int
+  returnedQty  Int      @default(0)
+  /// Lines that share a giftKey travel in the same gift box.
+  giftKey      String?
+  gift         Json?
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+model OrderEvent {
+  id        String   @id @default(cuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  status    String
+  note      String?
+  /// Customers see public events only.
+  public    Boolean  @default(true)
+  by        String?
+  createdAt DateTime @default(now())
+
+  @@index([orderId, createdAt])
+}
+
+model Payment {
+  id        String        @id @default(cuid())
+  orderId   String
+  order     Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  method    PaymentMethod
+  amount    Int
+  status    PaymentStatus
+  reference String?
+  /// Private storage key of a bank slip; never a public URL.
+  slipKey   String?
+  raw       Json?
+  createdAt DateTime      @default(now())
+
+  @@index([orderId])
+  @@unique([method, reference])
+}
+
+enum ReturnStatus {
+  REQUESTED
+  APPROVED
+  REJECTED
+  RECEIVED
+}
+
+model ReturnRequest {
+  id        String       @id @default(cuid())
+  orderId   String
+  order     Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  reason    String
+  /// [{orderItemId, qty}]
+  items     Json
+  status    ReturnStatus @default(REQUESTED)
+  staffNote String?
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  @@index([status])
+}
+
+model Refund {
+  id        String   @id @default(cuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  amount    Int
+  method    String
+  reference String?
+  reason    String?
+  by        String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+// ───────────── Back office ─────────────
+
+model StockMovement {
+  id        String   @id @default(cuid())
+  variantId String
+  variant   Variant  @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  delta     Int
+  reason    String
+  ref       String?
+  by        String?
+  createdAt DateTime @default(now())
+
+  @@index([variantId, createdAt])
+  @@index([createdAt])
+}
+
+model Supplier {
+  id        String          @id @default(cuid())
+  name      String
+  contact   String?
+  phone     String?
+  email     String?
+  address   String?
+  note      String?
+  active    Boolean         @default(true)
+  purchases PurchaseOrder[]
+}
+
+enum PurchaseStatus {
+  DRAFT
+  ORDERED
+  RECEIVED
+  CANCELLED
+}
+
+model PurchaseOrder {
+  id         String         @id @default(cuid())
+  seq        Int            @unique @default(autoincrement())
+  supplierId String
+  supplier   Supplier       @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  status     PurchaseStatus @default(DRAFT)
+  note       String?
+  total      Int            @default(0)
+  createdAt  DateTime       @default(now())
+  receivedAt DateTime?
+  items      PurchaseItem[]
+}
+
+model PurchaseItem {
+  id         String        @id @default(cuid())
+  purchaseId String
+  purchase   PurchaseOrder @relation(fields: [purchaseId], references: [id], onDelete: Cascade)
+  variantId  String
+  variant    Variant       @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  qty        Int
+  unitCost   Int
+}
+
+model Expense {
+  id        String   @id @default(cuid())
+  category  String
+  amount    Int
+  date      DateTime @default(now())
+  note      String?
+  createdAt DateTime @default(now())
+
+  @@index([date])
+}
+
+// ───────────── Content ─────────────
+
+model Banner {
+  id        String    @id @default(cuid())
+  placement String    @default("HERO")
+  titleEn   String
+  titleSi   String?
+  textEn    String?
+  textSi    String?
+  ctaEn     String?
+  ctaSi     String?
+  href      String    @default("/shop")
+  image     String
+  imageAlt  String?
+  active    Boolean   @default(true)
+  startsAt  DateTime?
+  endsAt    DateTime?
+  sortOrder Int       @default(0)
+}
+
+model HomeSection {
+  id         String    @id @default(cuid())
+  type       String
+  titleEn    String?
+  titleSi    String?
+  textEn     String?
+  textSi     String?
+  categoryId String?
+  category   Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  limit      Int       @default(8)
+  active     Boolean   @default(true)
+  sortOrder  Int       @default(0)
+}
+
+model NavItem {
+  id        String    @id @default(cuid())
+  menu      String    @default("HEADER")
+  labelEn   String
+  labelSi   String?
+  href      String    @default("")
+  parentId  String?
+  parent    NavItem?  @relation("NavTree", fields: [parentId], references: [id], onDelete: Cascade)
+  children  NavItem[] @relation("NavTree")
+  active    Boolean   @default(true)
+  sortOrder Int       @default(0)
+}
+
+model Page {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  titleEn   String
+  titleSi   String?
+  contentEn String   @default("")
+  contentSi String?
+  published Boolean  @default(true)
+  seo       Json     @default("{}")
+  updatedAt DateTime @updatedAt
+}
+
+/// SEO for pages that are not database records (home, shop, blog index…).
+model PageSeo {
+  id        String   @id @default(cuid())
+  path      String   @unique
+  label     String
+  seo       Json     @default("{}")
+  updatedAt DateTime @updatedAt
+}
+
+model BlogCategory {
+  id        String     @id @default(cuid())
+  slug      String     @unique
+  nameEn    String
+  nameSi    String?
+  sortOrder Int        @default(0)
+  posts     BlogPost[]
+}
+
+enum PostStatus {
+  DRAFT
+  SCHEDULED
+  PUBLISHED
+}
+
+model BlogPost {
+  id         String        @id @default(cuid())
+  slug       String        @unique
+  titleEn    String
+  titleSi    String?
+  excerptEn  String?
+  excerptSi  String?
+  contentEn  String        @default("")
+  contentSi  String?
+  cover      String?
+  coverAlt   String?
+  author     String        @default("MIVAYRA")
+  status     PostStatus    @default(DRAFT)
+  publishAt  DateTime      @default(now())
+  tags       String[]
+  seo        Json          @default("{}")
+  categoryId String?
+  category   BlogCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  products   Product[]     @relation("PostProducts")
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  @@index([status, publishAt])
+}
+
+model Setting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+model Redirect {
+  id        String   @id @default(cuid())
+  fromPath  String   @unique
+  toPath    String
+  automatic Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model Media {
+  id        String   @id @default(cuid())
+  url       String   @unique
+  key       String
+  kind      String   @default("image")
+  alt       String   @default("")
+  width     Int?
+  height    Int?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}

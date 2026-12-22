@@ -1,0 +1,2 @@
+import { db } from "./db";
+export const loadSkus = async (all = false) => (await db.variant.findMany({ where: all ? { product: { status: { not: "ARCHIVED" } } } : { active: true, product: { status: "ACTIVE" } }, include: { product: true }, orderBy: [{ product: { nameEn: "asc" } }, { sortOrder: "asc" }] })).map((v) => ({ id: v.id, label: `${v.product.nameEn}, ${[v.colorName, v.size].filter(Boolean).join(", ")} (${v.sku})`, price: v.price ?? v.product.price, stock: v.stock, cost: v.product.cost }));
