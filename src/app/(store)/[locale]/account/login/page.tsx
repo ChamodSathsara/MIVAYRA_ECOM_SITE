@@ -12,9 +12,9 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   const t = await getT(asLocale((await params).locale));
   return { title: t("account.login"), robots: { index: false, follow: false } };
 }
-export default async function Page({ params }: P) {
+export default async function Page({ params, searchParams }: P) {
   const locale = asLocale((await params).locale);
   const t = await getT(locale);
   if (await currentUser()) redirect(href(locale, "/account"));
-  return <div className="wrap max-w-lg py-12"><h1 className="display mb-8 text-4xl">{t("account.login")}</h1><LoginForm google={googleEnabled} /></div>;
+  return <div className="wrap max-w-lg py-12"><h1 className="display mb-8 text-4xl">{t("account.login")}</h1><LoginForm google={googleEnabled} error={String((await searchParams).error ?? "") || undefined} /></div>;
 }

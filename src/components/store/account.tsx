@@ -28,7 +28,7 @@ function useForm() {
 }
 const safeNext = () => { const n = new URLSearchParams(location.search).get("next"); return n && /^\/(?!\/|\\)/.test(n) ? n : null; };
 
-export function LoginForm({ google }: { google: boolean }) {
+export function LoginForm({ google, error }: { google: boolean; error?: string }) {
   const { t, to, reload } = useStore(); const router = useRouter(); const f = useForm();
   return (
     <div className="grid gap-5">
@@ -37,7 +37,8 @@ export function LoginForm({ google }: { google: boolean }) {
         <Field label={t("account.password")}><Input name="password" type="password" autoComplete="current-password" required /></Field>
         {f.alert}<Button type="submit" size="lg" disabled={f.busy}>{t("account.login")}</Button>
       </form>
-      {google && <Button variant="outline" onClick={() => googleSignIn(to("/account"))}>{t("account.google")}</Button>}
+      {google && <Button variant="outline" onClick={() => googleSignIn(safeNext() ?? to("/account"))}>{t("account.google")}</Button>}
+      {error && <p role="alert" className="text-danger">{t(error === "AccessDenied" ? "account.googleRefused" : "error.generic")}</p>}
       <p className="flex flex-wrap justify-between gap-3"><Link className="link" href={to("/account/forgot")}>{t("account.forgot")}</Link><span>{t("account.noAccount")} <Link className="link" href={to("/account/register")}>{t("account.register")}</Link></span></p>
     </div>
   );
