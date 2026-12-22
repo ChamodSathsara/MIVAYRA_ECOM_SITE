@@ -47,7 +47,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
 
       {open && o.paymentMethod === "BANK_TRANSFER" && ["UNPAID", "REVIEW"].includes(o.paymentStatus) && (
         <section className="mt-8 bg-blush p-6"><h2 className="font-display text-2xl">{t("order.bankTitle")}</h2>
-          {o.paymentStatus === "REVIEW" ? <p className="mt-2">{t("order.slipReceived")}</p> : <><p className="mt-2">{t("order.bankText", { amount: money(o.total), number })}</p><p className="mt-4 whitespace-pre-line bg-ivory p-4">{c.bankDetails}</p><SlipForm token={o.token} /></>}
+          {o.paymentStatus === "REVIEW" ? <p className="mt-2">{t("order.slipReceived")}</p> : <><p className="mt-2">{t("order.bankText", { amount: money(o.total), number })}</p><p className="mt-4 whitespace-pre-line bg-ivory p-4">{c.bankDetails}</p><WhatsAppButton text={t("wa.slip", { number, amount: money(o.total) })} label={t("order.slipWhatsapp")} className="mt-4" /><SlipForm token={o.token} /></>}
         </section>
       )}
       {fields && <section className="mt-8 bg-blush p-6"><p>{o.paymentStatus === "FAILED" && <strong className="mb-1 block font-medium text-danger">{t("pay.FAILED")}</strong>}{t("order.payText", { amount: money(o.total) })}</p><form method="post" action={ph.url} className="mt-4">{Object.entries(fields).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}<Button type="submit" size="lg">{t("order.payNow")}</Button></form></section>}

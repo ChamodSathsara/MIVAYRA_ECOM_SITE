@@ -28,11 +28,12 @@ export const SETTING_GROUPS = {
     label: "Checkout & orders",
     fields: [
       f("orderPrefix", "Order number prefix", "text", "MV-"),
-      f("codEnabled", "Accept cash on delivery", "bool", true),
+      // Payment methods: the owner turns each one on or off here. New stores start with bank transfer only.
+      f("codEnabled", "Accept cash on delivery", "bool", false),
       f("codMax", "Largest order for cash on delivery (Rs.)", "number", 50000, "0 means no limit."),
-      f("bankEnabled", "Accept bank transfers", "bool", true),
+      f("bankEnabled", "Accept online bank transfers", "bool", true, "Customers transfer the money and send their slip to you on WhatsApp (or upload it). Shown only when the bank details below are filled in. Add your WhatsApp number in Store details for the WhatsApp button."),
       f("bankDetails", "Bank details shown to customers", "textarea", ""),
-      f("payhereEnabled", "Accept cards through PayHere", "bool", false, "Also needs the PayHere keys in the site's environment."),
+      f("payhereEnabled", "Accept card payments (PayHere)", "bool", false, "Shown to customers only after the PayHere merchant ID and secret are added to the site's environment on Vercel."),
       f("holdHours", "Hours to hold stock for unpaid card orders", "number", 24),
       f("returnDays", "Days a customer can ask for a return after delivery", "number", 7),
       f("packagingEn", "Discreet packaging note (English)", "textarea", ""),
