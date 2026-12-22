@@ -94,9 +94,11 @@ async function main() {
     ["robes", "Robes", "රෝබ", "Long and short satin robes.", "දිගු සහ කෙටි සැටින් රෝබ.", "robe-burgundy", "satin-nightwear"],
     ["pyjama-sets", "Pyjama Sets", "පිජාමා කට්ටල", "Shirts, camis, trousers and shorts that match.", "ගැළපෙන පිජාමා කට්ටල.", "pyjama-short-blush", "sleepwear"],
   ];
+  // Top-level categories on the home page have their own photos in public/seed/categories.
+  const CATEGORY_PHOTOS = new Set(["bridal-collection", "lingerie", "satin-nightwear", "lace-collection", "plus-size", "sleepwear", "party-wear", "gift-boxes"]);
   const catId: Record<string, string> = {};
   for (const [i, [slug, nameEn, nameSi, descEn, descSi, img, parent]] of cats.entries())
-    catId[slug] = (await db.category.create({ data: { slug, nameEn, nameSi, descEn, descSi, image: `/seed/${img}.jpg`, imageAlt: `${nameEn} by MIVAYRA`, sortOrder: i, parentId: parent ? catId[parent] : null, seo: { titleEn: `${nameEn} in Sri Lanka | MIVAYRA`, descEn: `${descEn} Discreet packaging and island-wide delivery across Sri Lanka from MIVAYRA.`.slice(0, 158), titleSi: `${nameSi} | MIVAYRA`, descSi: `${descSi} දිවයින පුරා බෙදාහැරීම සහ සලකුණු රහිත ඇසුරුම.`, keywords: `${nameEn.toLowerCase()} sri lanka` } } })).id;
+    catId[slug] = (await db.category.create({ data: { slug, nameEn, nameSi, descEn, descSi, image: CATEGORY_PHOTOS.has(slug) ? `/seed/categories/${slug}.webp` : `/seed/${img}.jpg`, imageAlt: `${nameEn} by MIVAYRA`, sortOrder: i, parentId: parent ? catId[parent] : null, seo: { titleEn: `${nameEn} in Sri Lanka | MIVAYRA`, descEn: `${descEn} Discreet packaging and island-wide delivery across Sri Lanka from MIVAYRA.`.slice(0, 158), titleSi: `${nameSi} | MIVAYRA`, descSi: `${descSi} දිවයින පුරා බෙදාහැරීම සහ සලකුණු රහිත ඇසුරුම.`, keywords: `${nameEn.toLowerCase()} sri lanka` } } })).id;
 
   const note: [string, string] = ["Measure over bare skin or light underwear with the tape level. If you're between sizes, choose the larger one for comfort.", "පටිය සමතලා ලෙස තබා මැන ගන්න. ප්‍රමාණ දෙකක් අතර නම් විශාල එක තෝරන්න."];
   const row = (size: string, b: number, w: number, h: number) => ({ size, bustMin: b, bustMax: b + 5, waistMin: w, waistMax: w + 5, hipMin: h, hipMax: h + 5 });
