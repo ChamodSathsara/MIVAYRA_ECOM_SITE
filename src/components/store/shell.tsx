@@ -10,6 +10,13 @@ import { JsonLd } from "./json-ld";
 import { abs, SITE_URL } from "@/server/seo";
 import { Toaster } from "sonner";
 
+/** Brand icons for the footer. lucide has no brand logos, so these are inline SVGs. */
+const SOCIAL_ICONS: Record<string, React.ReactNode> = {
+  Facebook: <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.1 23.7v-8H6.6v-3.7h2.5v-1.6c0-4.1 1.8-6 5.9-6 .8 0 2.1.2 2.6.3v3.3l-1.4-.1c-2 0-2.7.8-2.7 2.7v1.4h3.9l-.7 3.7h-3.2v8.2C19.4 23.2 24 18.2 24 12 24 5.4 18.6 0 12 0S0 5.4 0 12c0 5.6 3.9 10.4 9.1 11.7z" /></svg>,
+  Instagram: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" /><circle cx="12" cy="12" r="4.3" /><circle cx="17.6" cy="6.4" r="0.6" fill="currentColor" stroke="none" /></svg>,
+  TikTok: <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.53.02C13.84 0 15.14.01 16.44 0c.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z" /></svg>,
+};
+
 export async function Shell({ locale, children }: { locale: Locale; children: React.ReactNode }) {
   const [settings, header, footer, messages, t] = await Promise.all([getSettings(), getNav("HEADER"), getNav("FOOTER"), getMessages(locale), getT(locale)]);
   const { store: s, seo } = settings;
@@ -28,6 +35,17 @@ export async function Shell({ locale, children }: { locale: Locale; children: Re
             <Emblem className="h-14 w-auto text-gold" />
             <p className="display mt-5 text-2xl text-gold">{pick(locale, s.taglineEn, s.taglineSi)}</p>
             <p className="mt-3 max-w-sm">{pick(locale, s.footerEn, s.footerSi)}</p>
+            {socials.length > 0 && (
+              <ul className="mt-6 flex gap-3">
+                {socials.map(([n, u]) => (
+                  <li key={n}>
+                    <a href={u} target="_blank" rel="noopener noreferrer" aria-label={n} title={n} className="grid size-11 place-items-center rounded-full border border-gold/50 text-gold transition-colors duration-300 hover:bg-gold hover:text-wine [&_svg]:size-5">
+                      {SOCIAL_ICONS[n]}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-3">
             {footer.map((g) => (
@@ -36,14 +54,13 @@ export async function Shell({ locale, children }: { locale: Locale; children: Re
                 <ul className="mt-3">{g.children.map((c) => <li key={c.id}><Link href={href(locale, c.href)} className="block py-1.5 hover:text-gold">{pick(locale, c.labelEn, c.labelSi)}</Link></li>)}</ul>
               </nav>
             ))}
-            {(wa || s.phone || s.email || socials.length > 0) && (
+            {(wa || s.phone || s.email) && (
               <div>
                 <h2 className="font-display text-lg text-gold">{t("footer.contact")}</h2>
                 <ul className="mt-3">
                   {wa && <li><a className="block py-1.5 hover:text-gold" href={`https://wa.me/${wa}?text=${encodeURIComponent(t("wa.hello"))}`} target="_blank" rel="noopener noreferrer">{t("footer.chat")}</a></li>}
                   {s.phone && <li><a className="block py-1.5 hover:text-gold" href={`tel:${s.phone.replace(/[^\d+]/g, "")}`}>{s.phone}</a></li>}
                   {s.email && <li><a className="block break-words py-1.5 hover:text-gold" href={`mailto:${s.email}`}>{s.email}</a></li>}
-                  {socials.map(([n, u]) => <li key={n}><a className="block py-1.5 hover:text-gold" href={u} target="_blank" rel="noopener noreferrer">{n}</a></li>)}
                 </ul>
               </div>
             )}
