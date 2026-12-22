@@ -102,7 +102,15 @@ export default async function Home({ params }: P) {
                     <Link href={to("/gift-finder")} className={buttonVariants({ variant: "outline-gold", size: "lg" })}>{t("home.findGift")}</Link>
                   </div>
                 </div>
-                {boxImage && <div className="relative mx-auto aspect-[1.31] w-full max-w-lg" style={{ clipPath: "url(#loop-r)" }}><Img src={boxImage} alt="" fill sizes="(min-width:768px) 40vw, 94vw" className="object-cover object-[50%_35%]" /></div>}
+                {/* A gold frame set a little behind and to the side of the picture, like a gift card tucked under a box. */}
+                {boxImage && (
+                  <div className="relative mx-auto w-full max-w-md pr-4 pb-4 sm:pr-5 sm:pb-5">
+                    <span aria-hidden className="absolute inset-0 top-4 left-4 border border-gold/70 sm:top-5 sm:left-5" />
+                    <div className="relative aspect-[5/4] overflow-hidden border-[6px] border-ivory/95 bg-blush shadow-[0_24px_50px_-20px_rgb(0_0_0/0.55)]">
+                      <Img src={boxImage} alt="" fill sizes="(min-width:768px) 36vw, 90vw" className="object-cover object-[50%_40%]" />
+                    </div>
+                  </div>
+                )}
               </div>
             </section>
           );
