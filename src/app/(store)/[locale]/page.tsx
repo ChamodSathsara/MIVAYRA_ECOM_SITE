@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { Img } from "@/components/image";
 import { ProductGrid, Stars } from "@/components/store/bits";
 import { HeroSlider } from "@/components/store/hero";
@@ -52,15 +53,18 @@ export default async function Home({ params }: P) {
               <section key={s.id} className="wrap mt-20 sm:mt-28">
                 <h2 className="display text-center text-4xl sm:text-5xl">{title}</h2>
                 {text && <p className="mx-auto mt-3 max-w-xl text-center text-muted">{text}</p>}
-                {/* Pictures sit in the two loops of the ribbon emblem, so each pair of categories makes a bow. */}
-                <ul className="mt-12 grid grid-cols-2 gap-x-1 gap-y-9 sm:gap-x-2 lg:grid-cols-4 lg:gap-y-14">
-                  {list.map((c, i) => (
+                {/* Arched portrait cards: the whole picture shows, and the name and "Shop now" make it plain that each card is a link. */}
+                <ul className="mt-12 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 lg:grid-cols-4 lg:gap-y-14">
+                  {list.map((c) => (
                     <li key={c.id}>
                       <Link href={to(`/category/${c.slug}`)} className="group block text-center">
-                        <span className="relative block aspect-[1.31] bg-blush" style={{ clipPath: `url(#loop-${i % 2 ? "r" : "l"})` }}>
-                          {c.image && <Img src={c.image} alt={c.imageAlt ?? ""} fill sizes="(min-width:1024px) 24vw, 48vw" className="object-cover transition-transform duration-700 ease-(--ease-ribbon) group-hover:scale-105" />}
+                        <span className="relative block aspect-[4/5] overflow-hidden rounded-t-full bg-blush ring-1 ring-gold-deep/25 transition-shadow duration-500 group-hover:shadow-[0_18px_40px_-18px_rgb(82_14_39/0.45)]">
+                          {c.image && <Img src={c.image} alt={c.imageAlt ?? ""} fill sizes="(min-width:1024px) 22vw, 46vw" className="object-cover transition-transform duration-700 ease-(--ease-ribbon) group-hover:scale-105" />}
                         </span>
-                        <span className="mt-4 block font-display text-xl group-hover:text-burgundy sm:text-2xl">{tx(c.nameEn, c.nameSi)}</span>
+                        <span className="mt-4 block font-display text-xl leading-tight group-hover:text-burgundy sm:text-2xl">{tx(c.nameEn, c.nameSi)}</span>
+                        <span className="mt-1.5 inline-flex items-center gap-1.5 text-sm uppercase tracking-[0.14em] text-burgundy">
+                          {t("home.shopNow")}<ArrowRight aria-hidden className="size-3.5 transition-transform duration-300 group-hover:translate-x-1" />
+                        </span>
                       </Link>
                     </li>
                   ))}

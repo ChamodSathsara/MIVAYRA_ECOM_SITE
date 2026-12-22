@@ -3,7 +3,7 @@ import type { MessageKey } from "./en";
 const si: Record<MessageKey, string> = {
   "nav.menu": "මෙනුව", "nav.search": "සොයන්න", "nav.account": "ගිණුම", "nav.wishlist": "කැමති ලැයිස්තුව", "nav.cart": "බෑගය", "nav.close": "වසන්න", "nav.skip": "අන්තර්ගතයට යන්න", "nav.home": "මුල් පිටුව", "nav.shop": "සියලු නිෂ්පාදන", "nav.language": "English",
   "nav.searchPlaceholder": "සැටින්, ලේස්, තෑගි සොයන්න", "nav.leave": "මෙම පිටුව සඟවන්න",
-  "home.shopCollection": "එකතුව බලන්න", "home.viewAll": "සියල්ල බලන්න",
+  "home.shopCollection": "එකතුව බලන්න", "home.viewAll": "සියල්ල බලන්න", "home.shopNow": "දැන් බලන්න",
   "home.buildBox": "තෑගි පෙට්ටියක් සාදන්න", "home.findGift": "තෑග්ගක් සොයන්න", "home.reviewsEmpty": "පාරිභෝගික අදහස් මෙහි දිස්වේ.",
   "product.new": "නව", "product.bestSeller": "වැඩිපුරම අලෙවි වන", "product.soldOut": "අවසන්", "product.from": "ආරම්භක මිල", "product.colour": "වර්ණය", "product.size": "ප්‍රමාණය", "product.qty": "ගණන",
   "product.add": "බෑගයට එක් කරන්න", "product.added": "ඔබේ බෑගයට එක් කළා", "product.chooseSize": "ප්‍රමාණයක් තෝරන්න", "product.lowStock": "ඉතිරි {n} පමණයි", "product.inStock": "තොග ඇත", "product.whatsapp": "WhatsApp හරහා ඇණවුම් කරන්න",

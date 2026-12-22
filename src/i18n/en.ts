@@ -1,7 +1,7 @@
 const en = {
   "nav.menu": "Menu", "nav.search": "Search", "nav.account": "Account", "nav.wishlist": "Wishlist", "nav.cart": "Bag", "nav.close": "Close", "nav.skip": "Skip to content", "nav.home": "Home", "nav.shop": "Shop all", "nav.language": "සිංහල",
   "nav.searchPlaceholder": "Search silk robes, lace, gifts", "nav.leave": "Hide this page",
-  "home.shopCollection": "Shop the collection", "home.viewAll": "View all",
+  "home.shopCollection": "Shop the collection", "home.viewAll": "View all", "home.shopNow": "Shop now",
   "home.buildBox": "Build a gift box", "home.findGift": "Find a gift", "home.reviewsEmpty": "Reviews from customers will appear here.",
   "product.new": "New", "product.bestSeller": "Best seller", "product.soldOut": "Sold out", "product.from": "From", "product.colour": "Colour", "product.size": "Size", "product.qty": "Quantity",
   "product.add": "Add to bag", "product.added": "Added to your bag", "product.chooseSize": "Choose a size", "product.lowStock": "Only {n} left", "product.inStock": "In stock", "product.whatsapp": "Order on WhatsApp",
