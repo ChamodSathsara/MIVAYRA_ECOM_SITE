@@ -25,7 +25,9 @@ const config: NextConfig = {
     localPatterns: [{ pathname: "/seed/**" }, { pathname: "/uploads/**" }],
     remotePatterns: [{ protocol: "https", hostname: "res.cloudinary.com" }],
   },
-  serverExternalPackages: ["exceljs", "pg", "sanitize-html"],
+  // sanitize-html is bundled, not external: it require()s htmlparser2, which is ES-module only, and that
+  // require fails on Vercel's Node ("ERR_REQUIRE_ESM"). Bundling lets Turbopack join the two.
+  serverExternalPackages: ["exceljs", "pg"],
   async headers() {
     return [
       {
