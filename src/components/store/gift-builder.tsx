@@ -8,6 +8,7 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Field, Input, Select, Textarea } from "@/components/ui/form";
 import { addGift, giftVariants } from "@/server/actions/store";
 import { useStore } from "./provider";
+import { GiftPreview } from "./gift-preview";
 import { cn, money } from "@/lib/utils";
 import type { CatalogItem } from "@/server/data";
 
@@ -88,6 +89,14 @@ export function GiftBuilder({ options, products }: { options: GiftOpt[]; product
               {card && <Field label={t("gift.message")} hint={`${t("gift.messageHint")} ${message.length}/300`}><Textarea value={message} maxLength={300} onChange={(e) => setMessage(e.target.value)} /></Field>}</div>
           </section>
         )}
+        <section>
+          <h2 className={h}>{num(1 + 2 + (of("WRAP").length ? 1 : 0) + (of("CARD").length ? 1 : 0))}{t("gift.preview")}</h2>
+          <div className="mt-5">
+            {boxOpt && pieces.length > 0 && space >= 0
+              ? <GiftPreview key={boxOpt.id} box={boxOpt} boxIndex={of("BOX").indexOf(boxOpt)} wrap={options.find((o) => o.id === wrap) ?? null} card={options.find((o) => o.id === card) ?? null} toName={toName} message={message} images={pieces.flatMap((p) => (p.image ? [p.image] : []))} />
+              : <p className="border border-dashed border-line bg-white/60 p-6 text-muted">{t("gift.previewEmpty")}</p>}
+          </div>
+        </section>
       </div>
       <aside className="on-dark self-start bg-burgundy p-6 text-ivory max-lg:sticky max-lg:bottom-0 max-lg:-mx-[clamp(1.125rem,4vw,3.5rem)] max-lg:p-4 lg:sticky lg:top-24">
         <div className="max-lg:hidden">
@@ -115,7 +124,7 @@ export function GiftBuilder({ options, products }: { options: GiftOpt[]; product
           {picking?.vs && (picking.vs.length ? (
             <div className="grid gap-4">
               <Field label={t("gift.pick")}><Select value={vid} onChange={(e) => setVid(e.target.value)}><option value="">{t("product.chooseSize")}</option>{picking.vs.map((v) => <option key={v.id} value={v.id}>{label(v)} ({money(v.price)})</option>)}</Select></Field>
-              <Button disabled={!vid || space < 1} onClick={() => { const v = picking.vs!.find((x) => x.id === vid)!; setPieces([...pieces, { key: crypto.randomUUID(), variantId: v.id, name: tx(picking.p.nameEn, picking.p.nameSi), label: label(v), price: v.price, image: null }]); setErr(""); setPicking(null); }}>{t("gift.addPiece")}</Button>
+              <Button disabled={!vid || space < 1} onClick={() => { const v = picking.vs!.find((x) => x.id === vid)!; setPieces([...pieces, { key: crypto.randomUUID(), variantId: v.id, name: tx(picking.p.nameEn, picking.p.nameSi), label: label(v), price: v.price, image: picking.p.images[0]?.url ?? null }]); setErr(""); setPicking(null); }}>{t("gift.addPiece")}</Button>
             </div>
           ) : <p>{t("product.soldOut")}</p>)}
         </DialogContent>
