@@ -20,7 +20,7 @@ const SOCIAL_ICONS: Record<string, React.ReactNode> = {
 export async function Shell({ locale, children }: { locale: Locale; children: React.ReactNode }) {
   const [settings, header, footer, messages, t] = await Promise.all([getSettings(), getNav("HEADER"), getNav("FOOTER"), getMessages(locale), getT(locale)]);
   const { store: s, seo } = settings;
-  const nav = header.map((n) => ({ id: n.id, label: pick(locale, n.labelEn, n.labelSi), href: n.href, children: n.children.map((c) => ({ id: c.id, label: pick(locale, c.labelEn, c.labelSi), href: c.href })) }));
+  const nav = header.map((n) => ({ id: n.id, label: pick(locale, n.labelEn, n.labelSi), href: n.href, highlight: n.highlight, children: n.children.map((c) => ({ id: c.id, label: pick(locale, c.labelEn, c.labelSi), href: c.href })) }));
   const socials = [["Facebook", s.facebook], ["Instagram", s.instagram], ["TikTok", s.tiktok]].filter(([, u]) => /^https:\/\//.test(u));
   const wa = s.whatsapp.replace(/\D/g, "");
   return (

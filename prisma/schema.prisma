@@ -713,6 +713,8 @@ model NavItem {
   parent    NavItem?  @relation("NavTree", fields: [parentId], references: [id], onDelete: Cascade)
   children  NavItem[] @relation("NavTree")
   active    Boolean   @default(true)
+  /// Drawn as a standout link in the menu.
+  highlight Boolean   @default(false)
   sortOrder Int       @default(0)
 }
 

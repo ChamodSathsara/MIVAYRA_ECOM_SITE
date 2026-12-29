@@ -20,8 +20,9 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
     images: p?.images.map((i) => ({ url: i.url, alt: i.alt, altSi: i.altSi, colorName: i.colorName })) ?? [],
     variants: p?.variants.map((v) => ({ id: v.id, sku: v.sku, size: v.size, colorName: v.colorName, colorNameSi: v.colorNameSi, colorHex: v.colorHex, price: n(v.price), stock: n(v.stock), lowStockAt: n(v.lowStockAt), active: v.active })) ?? [],
   };
+  const naughty = await db.category.findUnique({ where: { slug: "the-naughty-list" }, select: { id: true } });
   const options = await loadRelations(new Set(["categories", "products", "sizeGuides"]));
   options.products = options.products.filter((o) => o.id !== id);
   const { seo } = await getSettings();
-  return <><Head title={p?.nameEn ?? "New product"} back={{ href: "/admin/products", label: "Products" }} action={p?.status === "ACTIVE" && <LinkButton variant="outline" href={`/product/${p.slug}`}>View on website</LinkButton>} /><ProductEditor key={`${id}-${p?.updatedAt.getTime()}`} id={p?.id ?? null} initial={initial} options={options} siteUrl={SITE_URL} suffix={seo.titleSuffix} /></>;
+  return <><Head title={p?.nameEn ?? "New product"} back={{ href: "/admin/products", label: "Products" }} action={p?.status === "ACTIVE" && <LinkButton variant="outline" href={`/product/${p.slug}`}>View on website</LinkButton>} /><ProductEditor key={`${id}-${p?.updatedAt.getTime()}`} id={p?.id ?? null} initial={initial} options={options} siteUrl={SITE_URL} suffix={seo.titleSuffix} naughtyId={naughty?.id ?? null} /></>;
 }
