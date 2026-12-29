@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
-import { ChevronDown, Heart, Menu, Search, ShoppingBag, User, Sparkles } from "lucide-react";
+import { ChevronDown, Heart, Menu, Search, ShoppingBag, User, Flame } from "lucide-react";
 import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { Img } from "@/components/image";
 import { Emblem } from "./emblem";
@@ -79,7 +79,7 @@ export function Header({ nav, name, logo, announcement }: { nav: NavLink[]; name
                             <summary className="flex min-h-12 items-center justify-between font-display text-xl">{n.label}<ChevronDown className="size-5" /></summary>
                             <ul className="pb-3 pl-4">{[...(n.href ? [{ id: "all", label: n.label, href: n.href }] : []), ...n.children].map((c) => <li key={c.id}><DialogClose asChild><Link href={to(c.href)} className="block py-2.5">{c.label}</Link></DialogClose></li>)}</ul>
                           </details>
-                        ) : <DialogClose asChild><Link href={to(n.href)} className={cn("flex min-h-12 items-center font-display text-xl", n.highlight && "gap-2 text-burgundy")}>{n.highlight && <Sparkles aria-hidden className="size-5 text-gold-deep" />}{n.label}</Link></DialogClose>}
+                        ) : <DialogClose asChild><Link href={to(n.href)} className={cn("flex min-h-12 items-center font-display text-xl", n.highlight && "nav-fire gap-2")}>{n.highlight && <Flame aria-hidden className="size-5" />}{n.highlight ? <span className="fire-text">{n.label}</span> : n.label}</Link></DialogClose>}
                       </li>
                     ))}
                     <li className="mt-4"><DialogClose asChild><Link href={to("/account")} className="block py-2.5">{t("nav.account")}</Link></DialogClose></li>
@@ -96,7 +96,7 @@ export function Header({ nav, name, logo, announcement }: { nav: NavLink[]; name
           <nav aria-label={t("nav.menu")} className="hidden lg:block">
             <ul className="flex flex-wrap items-center justify-center gap-x-5 xl:gap-x-7">
               {nav.map((n) => n.children.length ? <DropItem key={n.id} item={n} /> : <li key={n.id}>{n.highlight
-                ? <Link href={to(n.href)} className="flex min-h-9 items-center gap-1.5 rounded-full bg-burgundy px-4 text-gold shadow-[0_6px_16px_-8px_rgb(82_14_39/0.8)] transition-colors hover:bg-wine"><Sparkles aria-hidden className="size-4" />{n.label}</Link>
+                ? <Link href={to(n.href)} className="nav-fire flex min-h-11 items-center gap-1"><Flame aria-hidden className="size-4" /><span className="fire-text">{n.label}</span></Link>
                 : <Link href={to(n.href)} className="flex min-h-11 items-center hover:text-burgundy">{n.label}</Link>}</li>)}
             </ul>
           </nav>

@@ -64,6 +64,24 @@
 [data-state="open"].overlay { animation: fade-in 0.2s; }
 [data-state="open"].pop { animation: fade-in 0.18s; }
 
+/* A menu link whose words look like they are on fire ("Make it stand out" in Navigation). */
+@keyframes fire-flow { from { background-position: 0% 100%; } to { background-position: 0% 0%; } }
+@keyframes fire-glow {
+  0%, 100% { filter: drop-shadow(0 0 2px rgb(233 207 150 / 0.7)) drop-shadow(0 -2px 5px rgb(138 103 38 / 0.35)); }
+  35% { filter: drop-shadow(0 0 4px rgb(233 207 150 / 0.95)) drop-shadow(0 -3px 7px rgb(138 103 38 / 0.5)); }
+  70% { filter: drop-shadow(0 0 2px rgb(233 207 150 / 0.6)) drop-shadow(0 -2px 4px rgb(82 14 39 / 0.3)); }
+}
+@keyframes flame-flicker { 0%, 100% { transform: rotate(-6deg) scale(1); } 30% { transform: rotate(5deg) scale(1.15); } 60% { transform: rotate(-3deg) scale(0.92); } }
+.nav-fire { font-weight: 600; }
+.nav-fire .fire-text {
+  background: linear-gradient(0deg, var(--color-wine) 0%, var(--color-burgundy) 30%, #8e1f45 50%, var(--color-gold-deep) 70%, var(--color-burgundy) 100%);
+  background-size: 100% 300%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: fire-flow 1.8s linear infinite alternate, fire-glow 1.4s ease-in-out infinite;
+}
+.nav-fire svg { color: var(--color-gold-deep); animation: flame-flicker 0.9s ease-in-out infinite; transform-origin: 50% 90%; filter: drop-shadow(0 0 4px rgb(233 207 150 / 0.9)); }
+.nav-fire:hover .fire-text { animation-duration: 0.9s, 0.7s; }
+
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
