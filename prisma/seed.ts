@@ -130,9 +130,9 @@ async function main() {
   await db.coupon.create({ data: { code: "WELCOME10", description: "10% off a first order", type: "PERCENT", value: 10, minSubtotal: 5000, maxDiscount: 2000, perCustomer: 1 } });
 
   await db.giftOption.createMany({ data: [
-    { kind: "BOX", nameEn: "Petite box", nameSi: "කුඩා පෙට්ටිය", price: 650, maxItems: 2, image: "/seed/box-burgundy.jpg", sortOrder: 0 },
-    { kind: "BOX", nameEn: "Classic box", nameSi: "සම්භාව්‍ය පෙට්ටිය", price: 950, maxItems: 4, image: "/seed/box-ivory.jpg", sortOrder: 1 },
-    { kind: "BOX", nameEn: "Grand box", nameSi: "මහා පෙට්ටිය", price: 1450, maxItems: 7, image: "/seed/box-noir.jpg", sortOrder: 2 },
+    { kind: "BOX", nameEn: "Petite box", nameSi: "කුඩා පෙට්ටිය", price: 650, maxItems: 2, image: "/seed/gift-boxes/petite-burgundy.webp", sortOrder: 0 },
+    { kind: "BOX", nameEn: "Classic box", nameSi: "සම්භාව්‍ය පෙට්ටිය", price: 950, maxItems: 4, image: "/seed/gift-boxes/classic-ivory.webp", sortOrder: 1 },
+    { kind: "BOX", nameEn: "Grand box", nameSi: "මහා පෙට්ටිය", price: 1450, maxItems: 7, image: "/seed/gift-boxes/grand-noir.webp", sortOrder: 2 },
     { kind: "WRAP", nameEn: "Champagne ribbon", nameSi: "ෂැම්පේන් පීත්ත පටිය", price: 0, colorHex: "#E9CF96", sortOrder: 0 },
     { kind: "WRAP", nameEn: "Burgundy ribbon", nameSi: "තද රතු පීත්ත පටිය", price: 0, colorHex: "#520E27", sortOrder: 1 },
     { kind: "WRAP", nameEn: "Satin cloth wrap", nameSi: "සැටින් රෙදි එතුම", price: 450, colorHex: "#DDA5A5", sortOrder: 2 },
