@@ -51,6 +51,7 @@ export function CartPage({ cart }: { cart: PublicCart }) {
       <div className="min-w-0 flex-1">
         <div className="flex justify-between gap-3"><Link href={to(`/product/${l.slug}`)} className="font-medium hover:text-burgundy">{tx(l.nameEn, l.nameSi)}</Link><span className="whitespace-nowrap">{money(l.unit * l.qty)}</span></div>
         <p className="text-muted">{label(l)}</p>
+        {l.code && <p className="text-sm text-muted">{t("product.code")}: {l.code}</p>}
         {!l.available && <p role="alert" className="mt-1 text-danger">{l.stock ? t("cart.stockChanged", { n: l.stock }) : t("cart.soldOutLine")}</p>}
         <div className="mt-3 flex items-center justify-between">
           {inGift ? <span>× {l.qty}</span> : <QtyInput value={l.qty} max={Math.min(20, Math.max(l.stock, 1))} onChange={(n) => run(() => setQty(l.id, n))} label={t("product.qty")} />}
@@ -59,7 +60,7 @@ export function CartPage({ cart }: { cart: PublicCart }) {
       </div>
     </li>
   );
-  const wa = [t("wa.cart"), ...cart.lines.filter((l) => !l.giftId).map((l) => `• ${l.nameEn}, ${[l.color, l.size].filter(Boolean).join(", ")} ×${l.qty} (${l.sku})`),
+  const wa = [t("wa.cart"), ...cart.lines.filter((l) => !l.giftId).map((l) => `• ${l.nameEn}, ${[l.color, l.size].filter(Boolean).join(", ")} ×${l.qty} (${l.code ? `${l.code} / ` : ""}${l.sku})`),
     ...cart.gifts.flatMap((g) => [`• ${t("cart.giftBox")}: ${g.box.nameEn}${g.wrap ? `, ${g.wrap.nameEn}` : ""}${g.card ? `, ${g.card.nameEn}` : ""}`, ...cart.lines.filter((l) => l.giftId === g.id).map((l) => `   – ${l.nameEn}, ${[l.color, l.size].filter(Boolean).join(", ")} ×${l.qty} (${l.sku})`)]),
     `${t("cart.total")}: ${money(cart.totals.total)}`].join("\n");
   return (

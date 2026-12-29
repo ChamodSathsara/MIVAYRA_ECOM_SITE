@@ -129,6 +129,8 @@ enum ProductStatus {
 model Product {
   id            String        @id @default(cuid())
   slug          String        @unique
+  /// Product code shown to customers and staff, e.g. MV-1001.
+  code          String?       @unique
   nameEn        String
   nameSi        String?
   shortEn       String?

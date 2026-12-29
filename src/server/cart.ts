@@ -14,7 +14,7 @@ export const loadCart = (tx: Tx, token: string) => tx.cart.findUnique({ where: {
 export type RawCart = NonNullable<Awaited<ReturnType<typeof loadCart>>>;
 
 export type CartLine = {
-  id: string; variantId: string; productId: string; slug: string; nameEn: string; nameSi: string | null; size: string; color: string; colorSi: string | null; sku: string;
+  id: string; variantId: string; productId: string; slug: string; code: string | null; nameEn: string; nameSi: string | null; size: string; color: string; colorSi: string | null; sku: string;
   image: string | null; unit: number; was: number | null; cost: number; qty: number; stock: number; available: boolean; giftId: string | null; categoryIds: string[];
 };
 export type CartGiftView = {
@@ -51,7 +51,7 @@ export async function priceCart(tx: Tx, cart: RawCart | null, zone: ZoneRule | n
     const s = salePrice(v.price ?? p.price, p.compareAt, categoryIds, promos);
     const sellable = p.status === "ACTIVE" && v.active && p.publishedAt <= new Date();
     return {
-      id: i.id, variantId: v.id, productId: p.id, slug: p.slug, nameEn: p.nameEn, nameSi: p.nameSi, size: v.size, color: v.colorName, colorSi: v.colorNameSi, sku: v.sku,
+      id: i.id, variantId: v.id, productId: p.id, slug: p.slug, code: p.code, nameEn: p.nameEn, nameSi: p.nameSi, size: v.size, color: v.colorName, colorSi: v.colorNameSi, sku: v.sku,
       image: (p.images.find((x) => x.colorName && x.colorName === v.colorName) ?? p.images[0])?.url ?? null,
       unit: s.price, was: s.was, cost: p.cost, qty: i.qty, stock: sellable ? v.stock : 0, available: sellable && v.stock >= wanted.get(v.id)!, giftId: i.giftId, categoryIds,
     };

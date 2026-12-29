@@ -14,7 +14,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
   if (id !== "new" && !p) notFound();
   const n = (x?: number | null) => (x == null ? "" : String(x));
   const initial: ProductForm = {
-    nameEn: p?.nameEn ?? "", nameSi: p?.nameSi ?? "", slug: p?.slug ?? "", shortEn: p?.shortEn ?? "", shortSi: p?.shortSi ?? "", descEn: p?.descEn ?? "", descSi: p?.descSi ?? "", careEn: p?.careEn ?? "", careSi: p?.careSi ?? "", status: p?.status ?? "DRAFT",
+    code: p?.code ?? "", nameEn: p?.nameEn ?? "", nameSi: p?.nameSi ?? "", slug: p?.slug ?? "", shortEn: p?.shortEn ?? "", shortSi: p?.shortSi ?? "", descEn: p?.descEn ?? "", descSi: p?.descSi ?? "", careEn: p?.careEn ?? "", careSi: p?.careSi ?? "", status: p?.status ?? "DRAFT",
     price: n(p?.price), compareAt: n(p?.compareAt), cost: n(p?.cost ?? 0), tags: p?.tags ?? [], keywords: p?.keywords ?? [], featured: p?.featured ?? false, bestSeller: p?.bestSeller ?? false, giftBoxOk: p?.giftBoxOk ?? true, videoUrl: p?.videoUrl ?? "", sizeGuideId: p?.sizeGuideId ?? null,
     publishedAt: new Date((p?.publishedAt ?? new Date()).getTime() + 5.5 * 3_600_000).toISOString().slice(0, 16), categoryIds: p?.categories.map((c) => c.categoryId) ?? [], relatedIds: p?.related.map((r) => r.id) ?? [], seo: (p?.seo ?? {}) as SeoData,
     images: p?.images.map((i) => ({ url: i.url, alt: i.alt, altSi: i.altSi, colorName: i.colorName })) ?? [],

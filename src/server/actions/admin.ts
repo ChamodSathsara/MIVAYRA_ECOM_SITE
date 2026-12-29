@@ -197,7 +197,7 @@ const int = (min = 0) => z.coerce.number("Enter a number.").int("Enter a whole n
 const optInt = z.union([z.literal("").transform(() => null), z.null(), int()]);
 const imgUrl = z.string().regex(/^(\/(?!\/)|https:\/\/res\.cloudinary\.com\/)/, "Upload the picture or choose one from the library.");
 const productSchema = z.object({
-  nameEn: z.string().trim().min(2, "Please fill this in.").max(140), nameSi: z.string().trim().max(200), slug: z.string(), shortEn: z.string().trim().max(400), shortSi: z.string().trim().max(600), descEn: z.string(), descSi: z.string(), careEn: z.string(), careSi: z.string(),
+  code: z.string().trim().toUpperCase().max(30).regex(/^[A-Z0-9-]*$/, "Use letters, numbers and dashes only."), nameEn: z.string().trim().min(2, "Please fill this in.").max(140), nameSi: z.string().trim().max(200), slug: z.string(), shortEn: z.string().trim().max(400), shortSi: z.string().trim().max(600), descEn: z.string(), descSi: z.string(), careEn: z.string(), careSi: z.string(),
   status: z.enum(["DRAFT", "ACTIVE", "ARCHIVED"]), price: int(1), compareAt: optInt, cost: int(), tags: z.array(z.string()), keywords: z.array(z.string()), featured: z.boolean(), bestSeller: z.boolean(), giftBoxOk: z.boolean(),
   videoUrl: z.string().trim().refine((v) => !v || /^(\/uploads\/|https:\/\/(res\.cloudinary\.com|(www\.)?youtube\.com|youtu\.be)\/)/.test(v), "Upload a video or paste a YouTube link."), sizeGuideId: z.string().nullable(), publishedAt: z.string(),
   categoryIds: z.array(z.string()).min(1, "Choose at least one category."), relatedIds: z.array(z.string()).max(12), seo: z.unknown(),
@@ -215,9 +215,11 @@ export async function saveProduct(id: string | null, input: ProductInput): Promi
     if (v.compareAt && v.compareAt <= v.price) throw new Bad("The “was” price must be higher than the price.", { compareAt: "Must be higher than the price." });
     const seen = new Set<string>();
     for (const x of v.variants) { const k = `${x.size}|${x.colorName}`.toLowerCase(); if (seen.has(k)) throw new Bad(`${[x.colorName, x.size].filter(Boolean).join(", ")} is listed twice.`); seen.add(k); }
-    const { variants, images, categoryIds, relatedIds, seo, publishedAt, ...rest } = v;
+    const { variants, images, categoryIds, relatedIds, seo, publishedAt, code: wantCode, ...rest } = v;
+    const code = wantCode || (id ? (await db.product.findUnique({ where: { id }, select: { code: true } }))?.code : null) || (await nextProductCode());
+    if (await db.product.findFirst({ where: { code, NOT: id ? { id } : undefined }, select: { id: true } })) throw new Bad(`Another product already uses the code ${code}.`, { code: "This code is already used." });
     const data = {
-      ...rest, slug, nameSi: v.nameSi || null, shortEn: v.shortEn || null, shortSi: v.shortSi || null, descEn: cleanHtml(v.descEn) || null, descSi: cleanHtml(v.descSi) || null, careEn: cleanHtml(v.careEn) || null, careSi: cleanHtml(v.careSi) || null,
+      ...rest, slug, code, nameSi: v.nameSi || null, shortEn: v.shortEn || null, shortSi: v.shortSi || null, descEn: cleanHtml(v.descEn) || null, descSi: cleanHtml(v.descSi) || null, careEn: cleanHtml(v.careEn) || null, careSi: cleanHtml(v.careSi) || null,
       videoUrl: v.videoUrl || null, sizeGuideId: v.sizeGuideId || null, seo: cleanSeo(seo), publishedAt: publishedAt ? new Date(`${publishedAt.slice(0, 16)}:00+05:30`) : new Date(), tags: v.tags.map((t) => t.trim().toLowerCase()).filter(Boolean),
     };
     const sku = (x: (typeof variants)[number], n: number) => x.sku || `${slug.split("-").map((w) => w[0]).join("").slice(0, 5).toUpperCase()}-${(x.colorName || "STD").slice(0, 3).toUpperCase()}-${x.size.replace(/\s+/g, "").toUpperCase()}-${(Date.now() + n).toString(36).slice(-4).toUpperCase()}`;
@@ -251,6 +253,12 @@ export async function saveProduct(id: string | null, input: ProductInput): Promi
     return { id: saved.id };
   });
 }
+/** The next free code in the MV-1001, MV-1002… series. */
+async function nextProductCode() {
+  const codes = await db.product.findMany({ where: { code: { startsWith: "MV-" } }, select: { code: true } });
+  const top = Math.max(1000, ...codes.map((c) => Number(c.code?.slice(3))).filter((n) => Number.isInteger(n)));
+  return `MV-${top + 1}`;
+}
 export async function duplicateProduct(id: string): Promise<AdminResult> {
   return run(async () => {
     const user = await requirePermission("catalog");
@@ -258,7 +266,7 @@ export async function duplicateProduct(id: string): Promise<AdminResult> {
     const { id: _i, createdAt: _c, updatedAt: _u, ratingAvg: _a, ratingCount: _r, soldCount: _s, images, variants, categories, related, seo, ...rest } = p;
     const tail = Date.now().toString(36).slice(-4);
     const copy = await db.product.create({ data: {
-      ...rest, seo: { ...(seo as object), canonical: undefined } as Prisma.InputJsonObject, nameEn: `${p.nameEn} (copy)`, slug: `${p.slug.slice(0, 80)}-copy-${tail}`, status: "DRAFT", publishedAt: new Date(),
+      ...rest, seo: { ...(seo as object), canonical: undefined } as Prisma.InputJsonObject, nameEn: `${p.nameEn} (copy)`, code: await nextProductCode(), slug: `${p.slug.slice(0, 80)}-copy-${tail}`, status: "DRAFT", publishedAt: new Date(),
       images: { create: images.map(({ id: _x, productId: _p, ...i }) => i) }, variants: { create: variants.map(({ id: _x, productId: _p, stock: _st, ...x }) => ({ ...x, stock: 0, sku: `${x.sku}-${tail}`.toUpperCase() })) },
       categories: { create: categories.map((c) => ({ categoryId: c.categoryId, primary: c.primary })) }, related: { connect: related.map((r) => ({ id: r.id })) },
     } });

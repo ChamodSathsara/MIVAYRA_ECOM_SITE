@@ -28,7 +28,7 @@ export function ProductEditor({ id, initial, options, siteUrl, suffix }: { id: s
   const [gen, setGen] = useState({ sizes: "S, M, L, XL", color: "", colorSi: "", hex: "#520e27" });
   const { dirty, saved } = useDirty(v);
   const set = <K extends keyof ProductForm>(k: K, x: ProductForm[K]) => setV((o) => ({ ...o, [k]: x }));
-  const text = (k: "nameEn" | "nameSi" | "shortEn" | "shortSi" | "slug" | "videoUrl") => ({ value: v[k], onChange: (e: { target: { value: string } }) => set(k, e.target.value) });
+  const text = (k: "code" | "nameEn" | "nameSi" | "shortEn" | "shortSi" | "slug" | "videoUrl") => ({ value: v[k], onChange: (e: { target: { value: string } }) => set(k, e.target.value) });
   const digits = (s: string) => s.replace(/[^\d]/g, "");
   const colours = [...new Set(v.variants.map((x) => x.colorName).filter(Boolean))];
   const setVar = (i: number, p: Partial<V>) => set("variants", v.variants.map((x, n) => (n === i ? { ...x, ...p } : x)));
@@ -51,6 +51,7 @@ export function ProductEditor({ id, initial, options, siteUrl, suffix }: { id: s
     }); }}>
       <Box title="Details"><div className="grid gap-5 sm:grid-cols-2">
         <Field label="Name" error={er("nameEn")} className="sm:col-span-2"><Input {...text("nameEn")} /></Field>
+        <Field label="Product code" hint={v.code ? "Customers see this on the product page and can search for it." : "Leave empty and the next code (like MV-1006) is given when you save."} error={er("code")}><Input {...text("code")} placeholder="MV-…" className="uppercase" onBlur={() => set("code", v.code.trim().toUpperCase())} /></Field>
         <Field label="Short description" className="sm:col-span-2"><Textarea {...text("shortEn")} /></Field>
         {([["descEn", "Full description"], ["careEn", "Fabric and care"]] as const).map(([k, l]) => <div key={k} className="sm:col-span-2"><p className="mb-1.5 text-[0.95rem] font-medium">{l}</p><RichEditor value={v[k]} onChange={(h) => set(k, h)} /></div>)}
       </div></Box>

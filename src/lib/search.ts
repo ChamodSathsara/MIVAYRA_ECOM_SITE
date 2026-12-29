@@ -17,6 +17,9 @@ export function nearly(a: string, b: string) {
 export function searchScore(item: Pick<CatalogItem, "nameEn" | "nameSi" | "shortEn" | "shortSi" | "tags" | "keywords" | "categoryNames" | "skus">, query: string) {
   const terms = norm(query).split(" ").filter(Boolean);
   if (!terms.length) return 1;
+  // A product or item code typed with or without its dash, e.g. "MV-1001" or "mv1001".
+  const compact = query.toLowerCase().replace(/[^a-z0-9]/g, "");
+  if (compact.length > 3 && item.skus.some((k) => k.toLowerCase().replace(/[^a-z0-9]/g, "").startsWith(compact))) return 100;
   const name = norm(`${item.nameEn} ${item.nameSi ?? ""}`);
   const extra = norm([...item.tags, ...item.keywords, ...item.categoryNames].join(" "));
   const text = norm(`${item.shortEn ?? ""} ${item.shortSi ?? ""}`);

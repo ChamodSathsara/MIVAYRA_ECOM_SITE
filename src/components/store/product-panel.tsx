@@ -84,6 +84,7 @@ export function ProductPanel({ p, packaging }: { p: ProductView; packaging: stri
       </div>
 
       <div>
+        {p.code && <p className="mb-2 text-sm uppercase tracking-[0.14em] text-muted">{t("product.code")}: <span className="font-medium text-charcoal">{p.code}</span></p>}
         <h1 className="display text-4xl lg:text-5xl">{name}</h1>
         {p.ratingCount > 0 && <a href="#reviews" className="mt-3 inline-flex items-center gap-2"><Stars value={p.ratingAvg} /><span className="link">{p.ratingAvg.toFixed(1)} ({p.ratingCount})</span></a>}
         <p className="mt-4 text-2xl"><Price price={shown.price} was={shown.was} from={!variant && new Set(sizes.map((v) => v.price)).size > 1} /></p>

@@ -29,7 +29,7 @@ export const getWording = cached(async () => {
 // ───── catalogue ─────
 export type Img = { url: string; alt: string; altSi: string | null; colorName: string | null };
 export type CatalogItem = {
-  id: string; slug: string; nameEn: string; nameSi: string | null; shortEn: string | null; shortSi: string | null;
+  id: string; code: string | null; slug: string; nameEn: string; nameSi: string | null; shortEn: string | null; shortSi: string | null;
   price: number; was: number | null; off: number; basePrice: number; fromPrice: boolean; images: Img[];
   colors: { name: string; nameSi: string | null; hex: string }[]; sizes: string[]; inStock: boolean; skus: string[];
   tags: string[]; keywords: string[]; categoryIds: string[]; categoryNames: string[]; featured: boolean; bestSeller: boolean;
@@ -86,10 +86,10 @@ export const getCatalog = cached(async (): Promise<CatalogItem[]> => {
     const sale = salePrice(base, p.compareAt, categoryIds, promos);
     const colors = [...new Map(p.variants.filter((v) => v.colorName).map((v) => [v.colorName, { name: v.colorName, nameSi: v.colorNameSi, hex: v.colorHex }])).values()];
     return {
-      id: p.id, slug: p.slug, nameEn: p.nameEn, nameSi: p.nameSi, shortEn: p.shortEn, shortSi: p.shortSi,
+      id: p.id, code: p.code, slug: p.slug, nameEn: p.nameEn, nameSi: p.nameSi, shortEn: p.shortEn, shortSi: p.shortSi,
       price: sale.price, was: sale.was, off: sale.off, basePrice: base, fromPrice: new Set(variantPrices).size > 1,
       images: p.images.slice(0, 2).map((i) => ({ url: i.url, alt: i.alt, altSi: i.altSi, colorName: i.colorName })),
-      colors, sizes: [...new Set(p.variants.map((v) => v.size))].sort(bySize), inStock: p.variants.some((v) => v.stock > 0), skus: p.variants.map((v) => v.sku),
+      colors, sizes: [...new Set(p.variants.map((v) => v.size))].sort(bySize), inStock: p.variants.some((v) => v.stock > 0), skus: [...(p.code ? [p.code] : []), ...p.variants.map((v) => v.sku)],
       tags: p.tags, keywords: p.keywords, categoryIds, categoryNames: p.categories.flatMap((c) => [c.category.nameEn, c.category.nameSi ?? ""]),
       featured: p.featured, bestSeller: p.bestSeller, giftBoxOk: p.giftBoxOk, soldCount: p.soldCount, ratingAvg: p.ratingAvg, ratingCount: p.ratingCount, publishedAt: p.publishedAt.toISOString(),
     };
@@ -113,7 +113,7 @@ export const getProduct = cached(async (slug: string) => {
     return { id: v.id, sku: v.sku, size: v.size, color: v.colorName, colorSi: v.colorNameSi, hex: v.colorHex, price: s.price, was: s.was, stock: v.stock };
   });
   return {
-    id: p.id, slug: p.slug, nameEn: p.nameEn, nameSi: p.nameSi, shortEn: p.shortEn, shortSi: p.shortSi, descEn: p.descEn, descSi: p.descSi, careEn: p.careEn, careSi: p.careSi,
+    id: p.id, code: p.code, slug: p.slug, nameEn: p.nameEn, nameSi: p.nameSi, shortEn: p.shortEn, shortSi: p.shortSi, descEn: p.descEn, descSi: p.descSi, careEn: p.careEn, careSi: p.careSi,
     videoUrl: p.videoUrl, seo: p.seo as SeoData, tags: p.tags, ratingAvg: p.ratingAvg, ratingCount: p.ratingCount, giftBoxOk: p.giftBoxOk,
     images: p.images.map((i): Img => ({ url: i.url, alt: i.alt, altSi: i.altSi, colorName: i.colorName })),
     variants, categoryIds, primaryCategoryId: p.categories[0]?.categoryId ?? null, relatedIds: p.related.map((r) => r.id), bundleIds: p.bundleItems.map((b) => b.bundleId),

@@ -213,6 +213,8 @@ async function main() {
     { key: "checkout", value: { packagingEn: "Your parcel shows no brand name and no description of what's inside.", packagingSi: "පාර්සලයේ අපගේ නම හෝ ඇතුළත ඇති දේ සඳහන් නොවේ." } },
   ] });
   await db.media.createMany({ data: [...new Set((await db.productImage.findMany()).map((i) => i.url).concat(["hero-burgundy", "hero-champagne", "hero-ivory", "hero-noir", "og-default"].map((x) => `/seed/${x}.jpg`)))].map((url) => ({ url, key: "seed", alt: "" })) });
+  // Product codes MV-1001, MV-1002… in the order the products were added.
+  await db.$executeRaw`UPDATE "Product" p SET "code" = 'MV-' || (1000 + n.rn) FROM (SELECT id, ROW_NUMBER() OVER (ORDER BY "createdAt", id) AS rn FROM "Product") n WHERE p.id = n.id AND p."code" IS NULL`;
   console.log(`Added ${PRODUCTS.length} products, ${cats.length} categories, pages, banners, menus and 3 articles.`);
 }
 main().then(() => db.$disconnect(), async (e) => { console.error(e); await db.$disconnect(); process.exit(1); });
