@@ -70,7 +70,8 @@ export function ProductPanel({ p, packaging }: { p: ProductView; packaging: stri
     <div className="wrap mt-6 grid gap-8 md:grid-cols-[1.15fr_1fr] lg:gap-16">
       <div className="md:sticky md:top-24 md:self-start">
         <div className="flex flex-col gap-3 lg:flex-row-reverse">
-          <div className="relative aspect-[4/5] flex-1 overflow-hidden bg-blush">
+          {/* Capped to the screen height, so the sticky picture never runs below the fold while the details beside it grow. */}
+          <div className="relative aspect-[4/5] flex-1 overflow-hidden bg-blush md:max-h-[calc(100svh-8rem)] md:max-w-[calc((100svh-8rem)*0.8)]">
             {current && <Img key={current.url} src={current.url} alt={tx(current.alt, current.altSi) || name} fill preload fetchPriority="high" sizes="(min-width:1280px) 600px, (min-width:768px) 50vw, 100vw" className="object-cover" />}
             <WishButton id={p.id} name={name} className="absolute right-3 top-3" />
           </div>
