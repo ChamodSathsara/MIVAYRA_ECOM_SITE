@@ -14,14 +14,30 @@ export function TagsInput({ id, value, onChange }: { id?: string; value: string[
   const add = (s: string) => { const n = s.split(",").map((x) => x.trim()).filter((x) => x && !value.includes(x)); if (n.length) onChange([...value, ...n]); setT(""); };
   return <div className="flex min-h-12 flex-wrap items-center gap-1.5 border border-[#cdb9af] bg-white p-2 focus-within:border-burgundy">{value.map((v) => <span key={v} className="flex items-center bg-blush pl-2">{v}<button type="button" aria-label={`Remove ${v}`} className="grid size-8 place-items-center" onClick={() => onChange(value.filter((x) => x !== v))}><X className="size-3.5" /></button></span>)}<input id={id} value={t} onChange={(e) => (e.target.value.includes(",") ? add(e.target.value) : setT(e.target.value))} onBlur={() => add(t)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add(t); } if (e.key === "Backspace" && !t) onChange(value.slice(0, -1)); }} placeholder={value.length ? "" : "Type and press Enter"} className="min-w-32 flex-1 px-1 py-1 outline-none" /></div>;
 }
-/** Searchable picker for one or many records, in a chosen order. */
+/** Picker for one or many records, in a chosen order. Clicking the box lists every choice; typing narrows the list. */
 export function Picker({ id, options, value, onChange, max = 50 }: { id?: string; options: Option[]; value: string[]; onChange: (v: string[]) => void; max?: number }) {
-  const [q, setQ] = useState(""), list = useId();
-  const found = q ? options.filter((o) => !value.includes(o.id) && o.label.toLowerCase().includes(q.toLowerCase())).slice(0, 8) : [];
+  const [q, setQ] = useState(""), [open, setOpen] = useState(false), list = useId();
+  const found = open ? options.filter((o) => !value.includes(o.id) && (!q || o.label.toLowerCase().includes(q.toLowerCase()))).slice(0, 100) : [];
+  const pick = (o: Option) => { onChange([...value, o.id]); setQ(""); };
   return (
     <div>
       {value.length > 0 && <ul className="mb-2 grid gap-1">{value.map((v) => <li key={v} className="flex items-center justify-between bg-blush pl-3">{options.find((o) => o.id === v)?.label ?? "No longer exists"}<button type="button" aria-label="Remove" className="grid size-10 place-items-center" onClick={() => onChange(value.filter((x) => x !== v))}><X className="size-4" /></button></li>)}</ul>}
-      {value.length < max && <div className="relative"><Input id={id} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search to add" autoComplete="off" role="combobox" aria-expanded={found.length > 0} aria-controls={list} />{found.length > 0 && <ul id={list} role="listbox" className="absolute inset-x-0 top-full z-20 border bg-white shadow-lg">{found.map((o) => <li key={o.id} role="option" aria-selected={false}><button type="button" className="w-full px-3 py-2.5 text-left hover:bg-blush" onClick={() => { onChange([...value, o.id]); setQ(""); }}>{o.label}</button></li>)}</ul>}</div>}
+      {value.length < max && (
+        <div className="relative">
+          <Input id={id} value={q} onChange={(e) => { setQ(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)} onClick={() => setOpen(true)} onBlur={() => setOpen(false)} onKeyDown={(e) => { if (e.key === "Escape") setOpen(false); if (e.key === "Enter") { e.preventDefault(); if (found[0]) pick(found[0]); } }} placeholder="Click to choose, or type to search" autoComplete="off" role="combobox" aria-expanded={found.length > 0} aria-controls={list} className="pr-10" />
+          <ChevronDown aria-hidden className={cn("pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted transition-transform", open && "rotate-180")} />
+          {open && (
+            <ul id={list} role="listbox" className="absolute inset-x-0 top-full z-20 max-h-72 overflow-y-auto border bg-white shadow-lg">
+              {found.length ? found.map((o) => (
+                <li key={o.id} role="option" aria-selected={false}>
+                  {/* mousedown keeps focus in the box, so the list stays open for picking several */}
+                  <button type="button" tabIndex={-1} className="w-full px-3 py-2.5 text-left hover:bg-blush" onMouseDown={(e) => e.preventDefault()} onClick={() => pick(o)}>{o.label}</button>
+                </li>
+              )) : <li className="px-3 py-2.5 text-muted">{q ? "Nothing matches." : "Everything is already chosen."}</li>}
+            </ul>
+          )}
+        </div>
+      )}
     </div>
   );
 }
