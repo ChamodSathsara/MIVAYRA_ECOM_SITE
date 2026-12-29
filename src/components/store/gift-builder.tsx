@@ -71,7 +71,8 @@ export function GiftBuilder({ options, products }: { options: GiftOpt[]; product
         <section><h2 className={h}>{num(1)}{t("gift.step1")}</h2><div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3">{of("BOX").map((o) => <Choice key={o.id} o={o} on={box === o.id} pick={() => setBox(o.id)} sub={t("gift.fits", { n: o.maxItems })} />)}</div></section>
         <section>
           <h2 className={h}>{num(2)}{t("gift.step2")}</h2>
-          <Input type="search" value={q} onChange={(e) => { setQ(e.target.value); setShow(8); }} placeholder={t("gift.search")} aria-label={t("gift.search")} className="mt-5 max-w-sm" />
+          {!products.length && <p className="mt-5 border border-dashed border-line bg-white/60 p-6 text-muted">{t("gift.noPieces")}</p>}
+          {products.length > 0 && <Input type="search" value={q} onChange={(e) => { setQ(e.target.value); setShow(8); }} placeholder={t("gift.search")} aria-label={t("gift.search")} className="mt-5 max-w-sm" />}
           <ul className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-4">
             {list.slice(0, show).map((p) => (
               <li key={p.id} className="flex flex-col"><span className="relative block aspect-[4/5] bg-blush">{p.images[0] && <Img src={p.images[0].url} alt="" fill sizes="(min-width:1024px) 200px, 45vw" className="object-cover" />}</span>
