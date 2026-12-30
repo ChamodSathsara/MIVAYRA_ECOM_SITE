@@ -9,6 +9,7 @@ import { Emblem, LoopShapes } from "./emblem";
 import { JsonLd } from "./json-ld";
 import { abs, SITE_URL } from "@/server/seo";
 import { Toaster } from "sonner";
+import { ChatBot } from "./chat-bot";
 
 /** Brand icons for the footer. lucide has no brand logos, so these are inline SVGs. */
 const SOCIAL_ICONS: Record<string, React.ReactNode> = {
@@ -83,6 +84,8 @@ export async function Shell({ locale, children }: { locale: Locale; children: Re
           </svg>
         </a>
       )}
+      {/* Shop assistant: answers questions about products, prices, offers, delivery and payment. Sits above the WhatsApp button. */}
+      <ChatBot />
       <Toaster position="bottom-center" toastOptions={{ style: { background: "#3a0819", color: "#e9cf96", border: "none", borderRadius: 2, fontFamily: "inherit", fontSize: "1rem" } }} />
       <Analytics gaId={seo.gaId} pixelId={seo.metaPixelId} />
       <JsonLd data={{ "@context": "https://schema.org", "@type": "OnlineStore", "@id": `${SITE_URL}/#org`, name: s.name, slogan: s.taglineEn, url: SITE_URL, logo: abs(s.logo || "/seed/og-default.jpg"), email: s.email || undefined, telephone: s.phone || undefined, areaServed: "LK", address: { "@type": "PostalAddress", addressCountry: "LK", streetAddress: s.addressEn || undefined }, sameAs: socials.map(([, u]) => u) }} />
