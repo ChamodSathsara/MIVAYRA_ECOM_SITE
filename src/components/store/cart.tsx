@@ -11,6 +11,7 @@ import { applyCoupon, cartCount, removeGift, setQty } from "@/server/actions/sto
 import { WhatsAppButton } from "./bits";
 import { QtyInput } from "./product-panel";
 import { useStore } from "./provider";
+import { LoginDialog } from "./login-dialog";
 import { money } from "@/lib/utils";
 import type { PublicCart } from "@/server/cart";
 
@@ -31,10 +32,11 @@ export function Totals({ cart, district }: { cart: PublicCart; district?: boolea
 }
 
 export function CartPage({ cart }: { cart: PublicCart }) {
-  const { t, tx, to, explain, setCart } = useStore();
+  const { t, tx, to, explain, setCart, me } = useStore();
   const router = useRouter();
   const [busy, start] = useTransition();
   const [code, setCode] = useState("");
+  const [ask, setAsk] = useState(false);
   const run = (fn: () => ReturnType<typeof setQty>, ok?: string) => start(async () => {
     const r = await fn().catch(() => null);
     if (!r?.ok) toast.error(r ? explain(r) : t("error.generic")); else if (ok) toast.success(ok);
@@ -81,7 +83,7 @@ export function CartPage({ cart }: { cart: PublicCart }) {
         {cart.couponCode ? <p className="mt-3 flex items-center justify-between gap-2"><span className={cart.totals.couponProblem ? "text-danger" : ""}>{cart.totals.couponProblem ? `${cart.couponCode}: ${t(`coupon.${cart.totals.couponProblem}`, { min: money(cart.couponMin) })}` : cart.couponCode}</span><button className="link min-h-11" onClick={() => run(() => applyCoupon(""), t("cart.couponRemoved"))}>{t("cart.remove")}</button></p> : (
           <form className="mt-5 flex gap-2" onSubmit={(e) => { e.preventDefault(); if (code.trim()) run(() => applyCoupon(code), t("cart.couponApplied")); }}><Input value={code} onChange={(e) => setCode(e.target.value)} aria-label={t("cart.couponLabel")} placeholder={t("cart.couponLabel")} autoComplete="off" /><Button type="submit" variant="outline" className="min-h-12">{t("cart.apply")}</Button></form>
         )}
-        {cart.problems ? <Button size="lg" className="mt-5 w-full" disabled>{t("cart.checkout")}</Button> : <Link href={to("/checkout")} className={buttonVariants({ size: "lg", className: "mt-5 w-full" })}>{t("cart.checkout")}</Link>}
+        {cart.problems ? <Button size="lg" className="mt-5 w-full" disabled>{t("cart.checkout")}</Button> : me.ready && !me.signedIn ? <><Button size="lg" className="mt-5 w-full" onClick={() => setAsk(true)}>{t("cart.checkout")}</Button><LoginDialog open={ask} onOpenChange={setAsk} next={to("/checkout")} /></> : <Link href={to("/checkout")} className={buttonVariants({ size: "lg", className: "mt-5 w-full" })}>{t("cart.checkout")}</Link>}
         <WhatsAppButton text={wa} label={t("cart.whatsapp")} className="mt-3 w-full" />
       </aside>
     </div>

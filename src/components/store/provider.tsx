@@ -6,7 +6,7 @@ import { addToCart, toggleWishlist, type Fail } from "@/server/actions/store";
 import { href, makeT, pick, type Locale, type Messages, type T } from "@/i18n";
 import { track } from "./analytics";
 
-type Me = { name: string | null; staff: boolean; wishlist: string[]; cart: number; ready: boolean };
+type Me = { signedIn: boolean; google: boolean; name: string | null; staff: boolean; wishlist: string[]; cart: number; ready: boolean };
 type Ctx = {
   locale: Locale; t: T; tx: (en?: string | null, si?: string | null) => string; to: (path: string) => string; whatsapp: string; me: Me;
   setCart: (n: number) => void; reload: () => void; toggleWish: (id: string) => void; add: (variantId: string, qty: number, info?: { name: string; price: number; id: string }) => Promise<boolean>; explain: (f: Fail) => string;
@@ -19,7 +19,7 @@ export const useStore = () => {
 };
 
 export function StoreProvider({ locale, messages, whatsapp, children }: { locale: Locale; messages: Messages; whatsapp: string; children: React.ReactNode }) {
-  const [me, setMe] = useState<Me>({ name: null, staff: false, wishlist: [], cart: 0, ready: false });
+  const [me, setMe] = useState<Me>({ signedIn: false, google: false, name: null, staff: false, wishlist: [], cart: 0, ready: false });
   const [, start] = useTransition();
   const t = useMemo(() => makeT(messages), [messages]);
   const reload = useCallback(() => {

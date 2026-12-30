@@ -15,6 +15,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
 export default async function Page({ params, searchParams }: P) {
   const locale = asLocale((await params).locale);
   const t = await getT(locale);
-  if (await currentUser()) redirect(href(locale, "/account"));
+  const next = String((await searchParams).next ?? "");
+  if (await currentUser()) redirect(/^\/(?!\/|\\)/.test(next) ? next : href(locale, "/account"));
   return <div className="wrap max-w-lg py-12"><h1 className="display mb-8 text-4xl">{t("account.login")}</h1><LoginForm google={googleEnabled} error={String((await searchParams).error ?? "") || undefined} /></div>;
 }

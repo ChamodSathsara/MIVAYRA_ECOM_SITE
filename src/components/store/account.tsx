@@ -37,25 +37,25 @@ const GoogleIcon = () => (
   </svg>
 );
 
-export function LoginForm({ google, error }: { google: boolean; error?: string }) {
+export function LoginForm({ google, error, next, compact }: { google: boolean; error?: string; next?: string; compact?: boolean }) {
   const { t, to, reload } = useStore(); const router = useRouter(); const f = useForm();
   return (
     <div className="grid gap-5">
-      <form className="grid gap-5" onSubmit={f.submit((v) => login(v.email, v.password), (r) => { if (r.staff) { location.href = "/admin"; return; } reload(); router.push(safeNext() ?? to("/account")); router.refresh(); })}>
+      <form className="grid gap-5" onSubmit={f.submit((v) => login(v.email, v.password), (r) => { if (r.staff) { location.href = "/admin"; return; } reload(); router.push(next ?? safeNext() ?? to("/account")); router.refresh(); })}>
         <Field label={t("account.email")}><Input name="email" type="email" autoComplete="email" required /></Field>
         <Field label={t("account.password")}><Input name="password" type="password" autoComplete="current-password" required /></Field>
         {f.alert}<Button type="submit" size="lg" disabled={f.busy}>{t("account.login")}</Button>
       </form>
-      {google && <Button variant="outline" onClick={() => googleSignIn(safeNext() ?? to("/account"))}><GoogleIcon />{t("account.google")}</Button>}
+      {google && <Button variant="outline" onClick={() => googleSignIn(next ?? safeNext() ?? to("/account"))}><GoogleIcon />{t("account.google")}</Button>}
       {error && <p role="alert" className="text-danger">{t(error === "AccessDenied" ? "account.googleRefused" : "error.generic")}</p>}
-      <p className="flex flex-wrap justify-between gap-3"><Link className="link" href={to("/account/forgot")}>{t("account.forgot")}</Link><span>{t("account.noAccount")} <Link className="link" href={to("/account/register")}>{t("account.register")}</Link></span></p>
+      {compact ? <Link className="link justify-self-start" href={to("/account/forgot")}>{t("account.forgot")}</Link> : <p className="flex flex-wrap justify-between gap-3"><Link className="link" href={to("/account/forgot")}>{t("account.forgot")}</Link><span>{t("account.noAccount")} <Link className="link" href={`${to("/account/register")}${safeNext() ? `?next=${encodeURIComponent(safeNext()!)}` : ""}`}>{t("account.register")}</Link></span></p>}
     </div>
   );
 }
 export function RegisterForm() {
   const { t, to, reload } = useStore(); const router = useRouter(); const f = useForm();
   return (
-    <form className="grid gap-5" onSubmit={f.submit((v) => register(v as never), () => { reload(); router.push(to("/account")); router.refresh(); })}>
+    <form className="grid gap-5" onSubmit={f.submit((v) => register(v as never), () => { reload(); router.push(safeNext() ?? to("/account")); router.refresh(); })}>
       <Field label={t("checkout.name")} error={f.er("name")}><Input name="name" autoComplete="name" /></Field>
       <Field label={t("account.email")} error={f.er("email")}><Input name="email" type="email" autoComplete="email" /></Field>
       <Field label={t("checkout.phone")} error={f.er("phone")}><Input name="phone" type="tel" autoComplete="tel-national" /></Field>

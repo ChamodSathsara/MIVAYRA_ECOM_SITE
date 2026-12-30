@@ -153,6 +153,7 @@ export async function checkout(input: z.input<typeof orderSchema>): Promise<Resu
   if (v.expectedTotal === 0) v.method = "COD";
   else if (!enabled) return fail("checkout.codOff");
   const user = await currentUser();
+  if (!user) return fail("login.title");
   try {
     const order = await placeOrder(token, {
       name: v.name, phone: v.phone, email: v.email || user?.email || null, line1: v.line1, line2: v.line2 || null, city: v.city, district: v.district, surprise: v.surprise,

@@ -21,6 +21,8 @@ export default async function Page({ params }: P) {
   const locale = asLocale((await params).locale);
   const t = await getT(locale);
   const user = await currentUser();
+  // Orders are placed from an account; the bag opens a sign-in box first, and this catches direct visits.
+  if (!user) redirect(`${href(locale, "/account/login")}?next=${encodeURIComponent(href(locale, "/checkout"))}`);
   const [{ checkout: c }, zones, saved] = await Promise.all([getSettings(), getZones(), user ? db.address.findMany({ where: { userId: user.id }, orderBy: { isDefault: "desc" } }) : []]);
   const cart = await getCart(saved[0]?.district);
   if (!cart.lines.length || cart.problems) redirect(href(locale, "/cart"));
