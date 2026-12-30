@@ -4,7 +4,9 @@ import { useRef, useState, useTransition } from "react";
 import { Banknote, CreditCard, Landmark, Gift } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Check, Field, Input, Select, Textarea } from "@/components/ui/form";
-import { checkout, getCart, type Fail } from "@/server/actions/store";
+import { toast } from "sonner";
+import { checkout, getCart, uploadSlip, type Fail } from "@/server/actions/store";
+import { shrink } from "./reviews";
 import { Totals } from "./cart";
 import { useStore } from "./provider";
 import { cn, DISTRICTS, money } from "@/lib/utils";
@@ -14,7 +16,7 @@ export type SavedAddress = { id: string; label: string; name: string; phone: str
 export type ZoneView = { districts: string[]; eta: string; cod: boolean };
 type Method = "COD" | "BANK_TRANSFER" | "PAYHERE";
 
-export function CheckoutForm({ initial, saved, me, zones, methods, codMax, packaging }: { initial: PublicCart; saved: SavedAddress[]; me: { name: string; email: string; phone: string } | null; zones: ZoneView[]; methods: Method[]; codMax: number; packaging: string }) {
+export function CheckoutForm({ initial, saved, me, zones, methods, codMax, packaging, bankDetails }: { initial: PublicCart; saved: SavedAddress[]; me: { name: string; email: string; phone: string } | null; zones: ZoneView[]; methods: Method[]; codMax: number; packaging: string; bankDetails: string }) {
   const { t, tx, to, locale, explain, setCart: setCount } = useStore();
   const router = useRouter();
   const def = saved.find((a) => a.isDefault) ?? saved[0];
@@ -22,6 +24,7 @@ export function CheckoutForm({ initial, saved, me, zones, methods, codMax, packa
   const [f, setF] = useState({ name: def?.name ?? me?.name ?? "", phone: local(def?.phone ?? me?.phone), email: me?.email ?? "", line1: def?.line1 ?? "", line2: def?.line2 ?? "", city: def?.city ?? "", district: def?.district ?? "", surprise: false, recipientName: "", recipientPhone: "", deliveryDate: "", note: "" });
   const [cart, setCart] = useState(initial);
   const [method, setMethod] = useState<Method | "">("");
+  const [slip, setSlip] = useState<File | null>(null);
   const [err, setErr] = useState<Fail | null>(null);
   const [busy, start] = useTransition();
   const form = useRef<HTMLFormElement>(null);
@@ -39,10 +42,21 @@ export function CheckoutForm({ initial, saved, me, zones, methods, codMax, packa
   const submit = () => start(async () => {
     setErr(null);
     // The first quote for a saved address may not have been fetched yet.
+    const bank = chosen === "BANK_TRANSFER";
+    if (bank && !slip) { setErr({ ok: false, error: "checkout.slipNeeded" }); return; }
     const latest = await getCart(f.district);
     if (f.district && latest.totals.total !== cart.totals.total) { setCart(latest); setErr({ ok: false, error: "error.changed" }); return; }
     const r = await checkout({ ...f, district: f.district as (typeof DISTRICTS)[number], method: chosen as Method, locale, expectedTotal: latest.totals.total }).catch((): Fail => ({ ok: false, error: "error.generic" }));
-    if (r.ok) { setCount(0); router.push(to(`/order/${r.token}?new=1`)); return; }
+    if (r.ok) {
+      setCount(0);
+      if (bank && slip) {
+        // The order exists now; attach the slip so it waits for our check. If this fails, the order page lets them try again.
+        const fd = new FormData(); fd.set("token", r.token); fd.set("file", await shrink(slip, 2200));
+        const up = await uploadSlip(fd).catch(() => null);
+        if (!up?.ok) toast.error(t("checkout.slipLater"));
+      }
+      router.push(to(`/order/${r.token}?new=1`)); return;
+    }
     setErr(r);
     if (r.error === "error.changed" || r.error === "error.stock") setCart(await getCart(f.district));
     setTimeout(() => form.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(), 30);
@@ -77,7 +91,15 @@ export function CheckoutForm({ initial, saved, me, zones, methods, codMax, packa
           <div className="grid gap-3">{methods.map((m) => { const [name, hint, Icon] = info[m]; const off = m === "COD" && !codOk; return (
             <label key={m} className={cn("relative flex items-start gap-4 border bg-white p-4", chosen === m ? "border-burgundy outline-1 outline-burgundy" : "border-[#cdb9af]", off && "opacity-60")}>
               <input type="radio" name="method" value={m} checked={chosen === m} disabled={off} onChange={() => setMethod(m)} className="mt-1 size-5 accent-burgundy" /><span className="flex-1"><span className="font-medium">{name}</span><span className="block text-muted">{off ? t("checkout.codOff") : hint}</span></span><Icon className="size-6 text-gold-deep" aria-hidden />
-            </label>); })}</div></>}
+            </label>); })}</div>
+          {chosen === "BANK_TRANSFER" && (
+            <div className="mt-4 grid gap-3 border border-gold bg-white p-4">
+              <p className="font-medium">{t("checkout.bankDetailsTitle")}</p>
+              <p className="text-muted">{t("checkout.bankPay", { amount: money(cart.totals.total) })}</p>
+              <p className="whitespace-pre-line bg-ivory p-4">{bankDetails}</p>
+              <Field label={t("checkout.slip")} hint={t("checkout.slipHint")}><Input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={(e) => { setSlip(e.target.files?.[0] ?? null); setErr(null); }} /></Field>
+            </div>
+          )}</>}
         </section>
       </div>
       <aside className="self-start bg-white p-6 lg:sticky lg:top-24">

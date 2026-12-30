@@ -31,7 +31,7 @@ export const SETTING_GROUPS = {
       // Payment methods: the owner turns each one on or off here. New stores start with bank transfer only.
       f("codEnabled", "Accept cash on delivery", "bool", false),
       f("codMax", "Largest order for cash on delivery (Rs.)", "number", 50000, "0 means no limit."),
-      f("bankEnabled", "Accept online bank transfers", "bool", true, "Customers transfer the money and send their slip to you on WhatsApp (or upload it). Shown only when the bank details below are filled in. Add your WhatsApp number in Store details for the WhatsApp button."),
+      f("bankEnabled", "Accept online bank transfers", "bool", true, "Customers see your bank details at checkout and must attach their payment slip to place the order. You check the slip in the order and confirm it. Shown only when the bank details below are filled in. Add your WhatsApp number in Store details for the WhatsApp button."),
       f("bankDetails", "Bank details shown to customers", "textarea", ""),
       f("payhereEnabled", "Accept card payments (PayHere)", "bool", false, "Shown to customers only after the PayHere merchant ID and secret are added to the site's environment on Vercel."),
       f("holdHours", "Hours to hold stock for unpaid card orders", "number", 24),

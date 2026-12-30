@@ -365,6 +365,11 @@ export async function confirmPayment(id: string, reference: string): Promise<Adm
     const o = await db.order.findUniqueOrThrow({ where: { id } });
     await markPaid(id, { method: o.paymentMethod, amount: o.total, reference: reference.trim().slice(0, 80) || null, by: user.email });
     await audit(user, "paid", "Orders", id, `Order ${1000 + o.seq} marked as paid`);
+    // A verified payment confirms a new order straight away.
+    if (o.status === "PENDING") {
+      await changeStatus(id, "CONFIRMED", { by: user.email, note: "Payment verified" });
+      if (o.email) await sendMail(o.email, `Your MIVAYRA order ${1000 + o.seq}`, [`Hello ${o.name},`, "We have received your payment and confirmed your order. We are getting it ready."], { label: "See your order", url: `${SITE_URL}/order/${o.token}` }).catch(() => false);
+    }
   });
 }
 export async function rejectSlip(id: string): Promise<AdminResult> {

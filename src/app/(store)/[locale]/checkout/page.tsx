@@ -28,7 +28,7 @@ export default async function Page({ params }: P) {
   return (
     <div className="wrap pt-10">
       <h1 className="display text-4xl sm:text-6xl">{t("checkout.title")}</h1>
-      <CheckoutForm initial={cart} saved={saved} me={user && { name: user.name, email: user.email, phone: user.phone ?? "" }} zones={zones.map((z) => ({ districts: z.districts, eta: pick(locale, z.etaEn, z.etaSi), cod: z.codAvailable }))} methods={methods} codMax={c.codMax} packaging={pick(locale, c.packagingEn, c.packagingSi)} />
+      <CheckoutForm initial={cart} saved={saved} me={user && { name: user.name, email: user.email, phone: user.phone ?? "" }} zones={zones.map((z) => ({ districts: z.districts, eta: pick(locale, z.etaEn, z.etaSi), cod: z.codAvailable }))} methods={methods} codMax={c.codMax} packaging={pick(locale, c.packagingEn, c.packagingSi)} bankDetails={c.bankDetails} />
       <TrackView event="begin_checkout" data={{ currency: "LKR", value: cart.totals.total, items: cart.lines.map((l) => ({ item_id: l.productId, item_name: l.nameEn, price: l.unit, quantity: l.qty })) }} />
     </div>
   );

@@ -199,6 +199,9 @@ export async function uploadSlip(form: FormData): Promise<Result> {
       db.order.update({ where: { id: order.id }, data: { paymentStatus: "REVIEW" } }),
       db.orderEvent.create({ data: { orderId: order.id, status: "SLIP" } }),
     ]);
+    // Let the shop know there is a slip to check.
+    const { store: shop, checkout: cfg } = await getSettings();
+    if (shop.email) await sendMail(shop.email, `Payment slip to check: order ${cfg.orderPrefix}${1000 + order.seq}`, [`${order.name} uploaded a bank transfer slip for order ${cfg.orderPrefix}${1000 + order.seq}.`, `Amount: ${money(order.total)}`, "Open the order, check the slip against your bank account, then press Confirm payment. The order is confirmed and the customer is told by email."], { label: "Check the slip", url: `${SITE_URL}/admin/orders/${order.id}` }).catch(() => false);
     return { ok: true };
   } catch (e) {
     console.error("Slip upload", e);
