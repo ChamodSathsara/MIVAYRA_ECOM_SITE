@@ -51,10 +51,10 @@ export function ProductCard({ p, priority, sizes = "(min-width:1024px) 23vw, (mi
   const [a, b] = p.images;
   return (
     <article className="group relative" onPointerEnter={() => setHover(true)}>
-      <div className="relative aspect-[4/5] overflow-hidden bg-blush">
-        {a && <Img src={a.url} alt={tx(a.alt, a.altSi) || name} fill sizes={sizes} preload={priority} className="object-cover" />}
+      <div className="relative aspect-[4/5] overflow-hidden rounded-md bg-blush">
+        {a && <Img src={a.url} alt={tx(a.alt, a.altSi) || name} fill sizes={sizes} preload={priority} className="object-cover transition-transform duration-500 group-hover:scale-[1.03]" />}
         {b && hover && <Img src={b.url} alt="" fill sizes={sizes} className="object-cover opacity-0 transition-opacity duration-300 group-hover:opacity-100" />}
-        {tag && <span suppressHydrationWarning className={cn("absolute left-0 top-3 px-2.5 py-1 text-sm", (p.off || p.price === 0) && p.inStock ? "bg-gold text-wine" : "bg-ivory text-burgundy")}>{tag}</span>}
+        {tag && <span suppressHydrationWarning className={cn("absolute left-3 top-3 rounded-sm px-2.5 py-1 text-xs font-semibold uppercase tracking-wide", (p.off || p.price === 0) && p.inStock ? "bg-gold text-wine" : "bg-ivory text-burgundy")}>{tag}</span>}
       </div>
       <WishButton id={p.id} name={name} className="absolute right-2 top-2 z-10" />
       <div className="pt-3">

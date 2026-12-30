@@ -55,19 +55,21 @@ export function Listing({ items, total, page, pages, q, facets, base }: { items:
   const active = ["size", "color", "min", "max", "sale", "stock"].filter((k) => q[k]).length;
   const key = JSON.stringify(q);
   return (
-    <div className="wrap mt-8 grid gap-10 lg:grid-cols-[15rem_1fr]">
-      <aside className="hidden lg:block"><Filters key={key} q={q} facets={facets} auto />{active > 0 && <Link href={url({ size: undefined, color: undefined, min: undefined, max: undefined, sale: undefined, stock: undefined })} scroll={false} className="link mt-5 inline-block text-burgundy">{t("list.clear")}</Link>}</aside>
+    <div className="wrap mt-8">
       <div>
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b pb-4">
-          <p aria-live="polite" className="text-muted">{total === 1 ? t("list.result1") : t("list.results", { n: total })}</p>
-          <div className="flex items-center gap-2">
+        <div className="mb-7 flex flex-wrap items-center justify-between gap-3 border-b pb-4">
+          <div className="flex flex-wrap items-center gap-3">
             <Dialog open={open} onOpenChange={setOpen}>
-              <DialogTrigger className={buttonVariants({ variant: "outline", size: "sm", className: "lg:hidden" })}><SlidersHorizontal />{t("list.filters")}{active > 0 && ` (${active})`}</DialogTrigger>
-              <DialogContent side="right" title={t("list.filters")} closeLabel={t("nav.close")}><Filters key={key} q={q} facets={facets} onDone={() => setOpen(false)} />{active > 0 && <Link href={to(base)} onClick={() => setOpen(false)} className="link mt-5 inline-block">{t("list.clear")}</Link>}</DialogContent>
+              <DialogTrigger className={buttonVariants({ variant: "outline", className: "min-h-11 gap-2 bg-white px-5" })}><SlidersHorizontal className="size-4" />{t("list.filters")}{active > 0 && <span className="grid size-5 place-items-center rounded-full bg-burgundy text-xs text-gold">{active}</span>}</DialogTrigger>
+              <DialogContent side="left" title={t("list.filters")} closeLabel={t("nav.close")}><Filters key={key} q={q} facets={facets} onDone={() => setOpen(false)} />{active > 0 && <Link href={to(base)} onClick={() => setOpen(false)} className="link mt-5 inline-block">{t("list.clear")}</Link>}</DialogContent>
             </Dialog>
+            {active > 0 && <Link href={url({ size: undefined, color: undefined, min: undefined, max: undefined, sale: undefined, stock: undefined })} scroll={false} className="link text-burgundy">{t("list.clear")}</Link>}
+            <p aria-live="polite" className="text-muted">{total === 1 ? t("list.result1") : t("list.results", { n: total })}</p>
+          </div>
+          <div className="flex items-center gap-2">
             <Form action="" scroll={false} key={`s${key}`} onChange={(e) => e.currentTarget.requestSubmit()}>
               {Object.entries(q).map(([k, v]) => v && k !== "sort" && k !== "page" ? <input key={k} type="hidden" name={k} value={v} /> : null)}
-              <Select name="sort" defaultValue={q.sort ?? ""} aria-label={t("list.sort")} className="min-h-9 py-1.5">
+              <Select name="sort" defaultValue={q.sort ?? ""} aria-label={t("list.sort")} className="min-h-11 py-1.5">
                 <option value="">{q.q ? t("list.relevance") : t("list.featured")}</option><option value="new">{t("list.new")}</option><option value="popular">{t("list.popular")}</option><option value="rating">{t("list.rating")}</option><option value="price-asc">{t("list.priceAsc")}</option><option value="price-desc">{t("list.priceDesc")}</option>
               </Select>
               <noscript><button>{t("list.apply")}</button></noscript>
@@ -75,7 +77,7 @@ export function Listing({ items, total, page, pages, q, facets, base }: { items:
           </div>
         </div>
         <h2 className="sr-only">{t("list.apply")}</h2>
-        {items.length ? <ul className="grid grid-cols-2 gap-x-4 gap-y-9 sm:grid-cols-3 sm:gap-x-6 lg:gap-x-8 lg:gap-y-12"><ProductGridItems items={items} /></ul> : (
+        {items.length ? <ul className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-12"><ProductGridItems items={items} /></ul> : (
           <div className="py-16 text-center"><p className="display text-3xl">{t("list.empty")}</p><p className="mt-3 text-muted">{t("list.emptyHint")}</p><Link href={to("/shop")} className={buttonVariants({ className: "mt-6" })}>{t("nav.shop")}</Link></div>
         )}
         {pages > 1 && (
@@ -89,4 +91,4 @@ export function Listing({ items, total, page, pages, q, facets, base }: { items:
     </div>
   );
 }
-const ProductGridItems = ({ items }: { items: CatalogItem[] }) => items.map((p, i) => <li key={p.id}><ProductCard p={p} priority={i < 3} sizes="(min-width:1024px) 25vw, (min-width:640px) 31vw, 46vw" /></li>);
+const ProductGridItems = ({ items }: { items: CatalogItem[] }) => items.map((p, i) => <li key={p.id}><ProductCard p={p} priority={i < 3} sizes="(min-width:1344px) 320px, (min-width:1024px) 24vw, (min-width:768px) 31vw, 47vw" /></li>);
