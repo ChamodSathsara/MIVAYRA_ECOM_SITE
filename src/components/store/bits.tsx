@@ -13,7 +13,7 @@ export function Price({ price, was, from, className }: { price: number; was: num
   return (
     <span className={cn("inline-flex flex-wrap items-baseline gap-x-2", className)}>
       {from && <span className="text-muted">{t("product.from")}</span>}
-      <span className={was ? "text-danger" : undefined}>{money(price)}</span>
+      <span className={price === 0 ? "font-semibold uppercase tracking-wide text-burgundy" : was ? "text-danger" : undefined}>{price === 0 ? t("product.free") : money(price)}</span>
       {was && <s className="text-[0.92em] text-muted">{money(was)}</s>}
     </span>
   );
@@ -47,14 +47,14 @@ export function ProductCard({ p, priority, sizes = "(min-width:1024px) 23vw, (mi
   const [hover, setHover] = useState(false);
   const name = tx(p.nameEn, p.nameSi);
   const isNew = Date.now() - new Date(p.publishedAt).getTime() < 30 * 86_400_000;
-  const tag = !p.inStock ? t("product.soldOut") : p.off ? `−${p.off}%` : p.bestSeller ? t("product.bestSeller") : isNew ? t("product.new") : null;
+  const tag = !p.inStock ? t("product.soldOut") : p.price === 0 ? t("product.free") : p.off ? `−${p.off}%` : p.bestSeller ? t("product.bestSeller") : isNew ? t("product.new") : null;
   const [a, b] = p.images;
   return (
     <article className="group relative" onPointerEnter={() => setHover(true)}>
       <div className="relative aspect-[4/5] overflow-hidden bg-blush">
         {a && <Img src={a.url} alt={tx(a.alt, a.altSi) || name} fill sizes={sizes} preload={priority} className="object-cover" />}
         {b && hover && <Img src={b.url} alt="" fill sizes={sizes} className="object-cover opacity-0 transition-opacity duration-300 group-hover:opacity-100" />}
-        {tag && <span suppressHydrationWarning className={cn("absolute left-0 top-3 px-2.5 py-1 text-sm", p.off && p.inStock ? "bg-gold text-wine" : "bg-ivory text-burgundy")}>{tag}</span>}
+        {tag && <span suppressHydrationWarning className={cn("absolute left-0 top-3 px-2.5 py-1 text-sm", (p.off || p.price === 0) && p.inStock ? "bg-gold text-wine" : "bg-ivory text-burgundy")}>{tag}</span>}
       </div>
       <WishButton id={p.id} name={name} className="absolute right-2 top-2 z-10" />
       <div className="pt-3">

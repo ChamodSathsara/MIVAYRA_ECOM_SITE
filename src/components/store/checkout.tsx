@@ -1,7 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
-import { Banknote, CreditCard, Landmark } from "lucide-react";
+import { Banknote, CreditCard, Landmark, Gift } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Check, Field, Input, Select, Textarea } from "@/components/ui/form";
 import { checkout, getCart, type Fail } from "@/server/actions/store";
@@ -28,7 +28,8 @@ export function CheckoutForm({ initial, saved, me, zones, methods, codMax, packa
   const zone = zones.find((z) => z.districts.includes(f.district));
   const codOk = (!zone || zone.cod) && (!codMax || cart.totals.total <= codMax);
   const usable = methods.filter((m) => m !== "COD" || codOk);
-  const chosen = usable.includes(method as Method) ? method : usable[0];
+  const free = cart.lines.length > 0 && cart.totals.total === 0;
+  const chosen = free ? "COD" : usable.includes(method as Method) ? method : usable[0];
   const quote = (district: string) => start(async () => setCart(await getCart(district)));
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => { setF((x) => ({ ...x, [k]: e.target.value })); setErr((x) => (x?.fields?.[k] ? (({ [k]: _gone, ...fields }) => (Object.keys(fields).length ? { ...x, fields } : null))(x.fields) : x)); if (k === "district") quote(e.target.value); };
   const er = (k: string) => (err?.fields?.[k] ? t(err.fields[k]) : undefined);
@@ -71,19 +72,20 @@ export function CheckoutForm({ initial, saved, me, zones, methods, codMax, packa
           <div className="mt-5 grid gap-5 sm:grid-cols-2"><Field label={t("checkout.date")}><Input type="date" min={tomorrow} value={f.deliveryDate} onChange={set("deliveryDate")} /></Field><Field label={t("checkout.note")} className="sm:col-span-2"><Textarea value={f.note} maxLength={500} onChange={set("note")} /></Field></div>
         </section>
         <section><h2 className={h}>{t("checkout.payment")}</h2>
+          {free ? <p className="flex items-start gap-3 border border-gold bg-white p-4"><Gift className="mt-0.5 size-5 shrink-0 text-gold-deep" aria-hidden /><span><span className="font-medium">{t("checkout.freeOrder")}</span><span className="block text-muted">{t("checkout.freeOrderHint")}</span></span></p> : <>
           {!usable.length && <p role="alert" className="text-danger">{t("checkout.noPayment")}</p>}
           <div className="grid gap-3">{methods.map((m) => { const [name, hint, Icon] = info[m]; const off = m === "COD" && !codOk; return (
             <label key={m} className={cn("relative flex items-start gap-4 border bg-white p-4", chosen === m ? "border-burgundy outline-1 outline-burgundy" : "border-[#cdb9af]", off && "opacity-60")}>
               <input type="radio" name="method" value={m} checked={chosen === m} disabled={off} onChange={() => setMethod(m)} className="mt-1 size-5 accent-burgundy" /><span className="flex-1"><span className="font-medium">{name}</span><span className="block text-muted">{off ? t("checkout.codOff") : hint}</span></span><Icon className="size-6 text-gold-deep" aria-hidden />
-            </label>); })}</div>
+            </label>); })}</div></>}
         </section>
       </div>
       <aside className="self-start bg-white p-6 lg:sticky lg:top-24">
-        <ul className="mb-4 max-h-72 overflow-y-auto border-b pb-3">{cart.lines.map((l) => <li key={l.id} className="flex justify-between gap-3 py-1.5"><span>{tx(l.nameEn, l.nameSi)} <span className="text-muted">{l.size !== "One size" && l.size} ×{l.qty}</span></span><span className="whitespace-nowrap">{money(l.unit * l.qty)}</span></li>)}{cart.gifts.map((g) => <li key={g.id} className="flex justify-between gap-3 py-1.5"><span>{t("cart.giftBox")}</span><span>{money(g.fee)}</span></li>)}</ul>
+        <ul className="mb-4 max-h-72 overflow-y-auto border-b pb-3">{cart.lines.map((l) => <li key={l.id} className="flex justify-between gap-3 py-1.5"><span>{tx(l.nameEn, l.nameSi)} <span className="text-muted">{l.size !== "One size" && l.size} ×{l.qty}</span></span><span className="whitespace-nowrap">{l.unit === 0 ? t("product.free") : money(l.unit * l.qty)}</span></li>)}{cart.gifts.map((g) => <li key={g.id} className="flex justify-between gap-3 py-1.5"><span>{t("cart.giftBox")}</span><span>{money(g.fee)}</span></li>)}</ul>
         <Totals cart={cart} district />
         {packaging && <p className="mt-4 bg-blush p-4 text-[0.98rem]"><strong className="font-medium">{t("checkout.discreet")}.</strong> {packaging}</p>}
         {err && <p role="alert" className="mt-4 text-danger">{explain(err)}</p>}
-        <Button type="submit" size="lg" className="mt-5 w-full" disabled={busy || !usable.length}>{t(busy ? "checkout.placing" : "checkout.place")}</Button>
+        <Button type="submit" size="lg" className="mt-5 w-full" disabled={busy || (!free && !usable.length)}>{t(busy ? "checkout.placing" : "checkout.place")}</Button>
         <p className="mt-3 text-sm text-muted">{t("checkout.terms")}</p>
       </aside>
     </form>

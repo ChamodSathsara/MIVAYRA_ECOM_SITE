@@ -198,7 +198,7 @@ const optInt = z.union([z.literal("").transform(() => null), z.null(), int()]);
 const imgUrl = z.string().regex(/^(\/(?!\/)|https:\/\/res\.cloudinary\.com\/)/, "Upload the picture or choose one from the library.");
 const productSchema = z.object({
   code: z.string().trim().toUpperCase().max(30).regex(/^[A-Z0-9-]*$/, "Use letters, numbers and dashes only."), nameEn: z.string().trim().min(2, "Please fill this in.").max(140), nameSi: z.string().trim().max(200), slug: z.string(), shortEn: z.string().trim().max(400), shortSi: z.string().trim().max(600), descEn: z.string(), descSi: z.string(), careEn: z.string(), careSi: z.string(),
-  status: z.enum(["DRAFT", "ACTIVE", "ARCHIVED"]), price: int(1), compareAt: optInt, cost: int(), tags: z.array(z.string()), keywords: z.array(z.string()), featured: z.boolean(), bestSeller: z.boolean(), giftBoxOk: z.boolean(),
+  status: z.enum(["DRAFT", "ACTIVE", "ARCHIVED"]), price: int(1), compareAt: optInt, cost: int(), tags: z.array(z.string()), keywords: z.array(z.string()), featured: z.boolean(), bestSeller: z.boolean(), giftBoxOk: z.boolean(), isFree: z.boolean(),
   videoUrl: z.string().trim().refine((v) => !v || /^(\/uploads\/|https:\/\/(res\.cloudinary\.com|(www\.)?youtube\.com|youtu\.be)\/)/.test(v), "Upload a video or paste a YouTube link."), sizeGuideId: z.string().nullable(), publishedAt: z.string(),
   categoryIds: z.array(z.string()).min(1, "Choose at least one category."), relatedIds: z.array(z.string()).max(12), seo: z.unknown(),
   images: z.array(z.object({ url: imgUrl, alt: z.string().trim().max(250), altSi: z.string().trim().max(250).nullable(), colorName: z.string().nullable() })).max(40),

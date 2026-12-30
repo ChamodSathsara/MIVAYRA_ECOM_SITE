@@ -149,7 +149,9 @@ export async function checkout(input: z.input<typeof orderSchema>): Promise<Resu
   if (!token) return fail("cart.empty");
   const { checkout: cfg } = await getSettings();
   const enabled = { COD: cfg.codEnabled, BANK_TRANSFER: cfg.bankEnabled && !!cfg.bankDetails.trim(), PAYHERE: cfg.payhereEnabled && payhereReady() }[v.method];
-  if (!enabled) return fail("checkout.codOff");
+  // A free order has nothing to pay, so it needs no payment method; placeOrder checks the total really is 0.
+  if (v.expectedTotal === 0) v.method = "COD";
+  else if (!enabled) return fail("checkout.codOff");
   const user = await currentUser();
   try {
     const order = await placeOrder(token, {

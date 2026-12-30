@@ -149,6 +149,8 @@ model Product {
   featured      Boolean       @default(false)
   bestSeller    Boolean       @default(false)
   giftBoxOk     Boolean       @default(true)
+  /// Free to the customer: Rs. 0, and free delivery when the order holds only free pieces.
+  isFree        Boolean       @default(false)
   videoUrl      String?
   seo           Json          @default("{}")
   ratingAvg     Float         @default(0)

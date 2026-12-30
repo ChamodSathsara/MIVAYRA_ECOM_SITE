@@ -3,7 +3,7 @@ import { cache } from "react";
 import { revalidateTag, unstable_cache } from "next/cache";
 import { db } from "./db";
 import { defaultSettings, SETTING_GROUPS, type SettingGroup, type Settings } from "@/lib/settings-schema";
-import { isLive, salePrice, type Promo } from "@/lib/pricing";
+import { isLive, salePrice, freeSale, type Promo } from "@/lib/pricing";
 import type { SeoData } from "@/lib/seo-score";
 import type { SizeRow } from "@/lib/sizing";
 
@@ -33,7 +33,7 @@ export type CatalogItem = {
   price: number; was: number | null; off: number; basePrice: number; fromPrice: boolean; images: Img[];
   colors: { name: string; nameSi: string | null; hex: string }[]; sizes: string[]; inStock: boolean; skus: string[];
   tags: string[]; keywords: string[]; categoryIds: string[]; categoryNames: string[]; featured: boolean; bestSeller: boolean;
-  giftBoxOk: boolean; soldCount: number; ratingAvg: number; ratingCount: number; publishedAt: string;
+  giftBoxOk: boolean; isFree: boolean; soldCount: number; ratingAvg: number; ratingCount: number; publishedAt: string;
 };
 export type CategoryRow = { id: string; slug: string; nameEn: string; nameSi: string | null; descEn: string | null; descSi: string | null; image: string | null; imageAlt: string | null; featured: boolean; parentId: string | null; seo: SeoData; updatedAt: string };
 
@@ -83,7 +83,7 @@ export const getCatalog = cached(async (): Promise<CatalogItem[]> => {
     const categoryIds = withParents(p.categories.map((c) => c.categoryId), cats);
     const variantPrices = p.variants.map((v) => v.price ?? p.price);
     const base = variantPrices.length ? Math.min(...variantPrices) : p.price;
-    const sale = salePrice(base, p.compareAt, categoryIds, promos);
+    const sale = p.isFree ? freeSale(base) : salePrice(base, p.compareAt, categoryIds, promos);
     const colors = [...new Map(p.variants.filter((v) => v.colorName).map((v) => [v.colorName, { name: v.colorName, nameSi: v.colorNameSi, hex: v.colorHex }])).values()];
     return {
       id: p.id, code: p.code, slug: p.slug, nameEn: p.nameEn, nameSi: p.nameSi, shortEn: p.shortEn, shortSi: p.shortSi,
@@ -91,7 +91,7 @@ export const getCatalog = cached(async (): Promise<CatalogItem[]> => {
       images: p.images.slice(0, 2).map((i) => ({ url: i.url, alt: i.alt, altSi: i.altSi, colorName: i.colorName })),
       colors, sizes: [...new Set(p.variants.map((v) => v.size))].sort(bySize), inStock: p.variants.some((v) => v.stock > 0), skus: [...(p.code ? [p.code] : []), ...p.variants.map((v) => v.sku)],
       tags: p.tags, keywords: p.keywords, categoryIds, categoryNames: p.categories.flatMap((c) => [c.category.nameEn, c.category.nameSi ?? ""]),
-      featured: p.featured, bestSeller: p.bestSeller, giftBoxOk: p.giftBoxOk, soldCount: p.soldCount, ratingAvg: p.ratingAvg, ratingCount: p.ratingCount, publishedAt: p.publishedAt.toISOString(),
+      featured: p.featured, bestSeller: p.bestSeller, giftBoxOk: p.giftBoxOk, isFree: p.isFree, soldCount: p.soldCount, ratingAvg: p.ratingAvg, ratingCount: p.ratingCount, publishedAt: p.publishedAt.toISOString(),
     };
   });
 }, "catalog", ["catalog"]);
@@ -109,12 +109,12 @@ export const getProduct = cached(async (slug: string) => {
   const categoryIds = withParents(p.categories.map((c) => c.categoryId), await uncachedCategoryTree());
   const promos = await getPromotions();
   const variants: VariantView[] = p.variants.map((v) => {
-    const s = salePrice(v.price ?? p.price, p.compareAt, categoryIds, promos);
+    const s = p.isFree ? freeSale(v.price ?? p.price) : salePrice(v.price ?? p.price, p.compareAt, categoryIds, promos);
     return { id: v.id, sku: v.sku, size: v.size, color: v.colorName, colorSi: v.colorNameSi, hex: v.colorHex, price: s.price, was: s.was, stock: v.stock };
   });
   return {
     id: p.id, code: p.code, slug: p.slug, nameEn: p.nameEn, nameSi: p.nameSi, shortEn: p.shortEn, shortSi: p.shortSi, descEn: p.descEn, descSi: p.descSi, careEn: p.careEn, careSi: p.careSi,
-    videoUrl: p.videoUrl, seo: p.seo as SeoData, tags: p.tags, ratingAvg: p.ratingAvg, ratingCount: p.ratingCount, giftBoxOk: p.giftBoxOk,
+    videoUrl: p.videoUrl, seo: p.seo as SeoData, tags: p.tags, ratingAvg: p.ratingAvg, ratingCount: p.ratingCount, giftBoxOk: p.giftBoxOk, isFree: p.isFree,
     images: p.images.map((i): Img => ({ url: i.url, alt: i.alt, altSi: i.altSi, colorName: i.colorName })),
     variants, categoryIds, primaryCategoryId: p.categories[0]?.categoryId ?? null, relatedIds: p.related.map((r) => r.id), bundleIds: p.bundleItems.map((b) => b.bundleId),
     sizeGuide: p.sizeGuide ? { name: p.sizeGuide.name, noteEn: p.sizeGuide.noteEn, noteSi: p.sizeGuide.noteSi, rows: p.sizeGuide.rows as SizeRow[] } : null,

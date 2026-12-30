@@ -7,7 +7,10 @@ export type CouponRule = {
 };
 export type BundleRule = { id: string; nameEn: string; nameSi: string | null; percent: number; productIds: string[] };
 export type ZoneRule = { fee: number; freeOver: number | null };
-export type PriceLine = { productId: string; categoryIds: string[]; unit: number; qty: number; gift?: boolean };
+export type PriceLine = { productId: string; categoryIds: string[]; unit: number; qty: number; gift?: boolean; free?: boolean };
+
+/** A free product costs nothing; its usual price shows struck through. */
+export const freeSale = (base: number) => ({ price: 0, was: base > 0 ? base : null, off: 0, promo: null as Promo | null });
 
 export const isLive = (x: { startsAt: Date | string | null; endsAt: Date | string | null }, now = new Date()) =>
   (!x.startsAt || new Date(x.startsAt) <= now) && (!x.endsAt || new Date(x.endsAt) > now);
@@ -81,7 +84,9 @@ export function computeTotals(input: {
   let freeDeliveryGap: number | null = null;
   if (zone) {
     const reached = zone.freeOver !== null && goodsTotal >= zone.freeOver;
-    deliveryFee = freeDelivery || reached ? 0 : zone.fee;
+    // An order made up only of free pieces is delivered free too.
+    const allFree = lines.length > 0 && giftFees === 0 && lines.every((l) => l.free);
+    deliveryFee = freeDelivery || reached || allFree ? 0 : zone.fee;
     if (deliveryFee && zone.freeOver !== null) freeDeliveryGap = zone.freeOver - goodsTotal;
   }
   return { subtotal, bundleDiscount, bundles: applied, couponDiscount, couponProblem, deliveryFee, freeDeliveryGap, total: goodsTotal + (deliveryFee ?? 0) };

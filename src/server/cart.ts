@@ -1,7 +1,7 @@
 import "server-only";
 import { db } from "./db";
 import type { Prisma } from "@/generated/prisma/client";
-import { computeTotals, salePrice, type BundleRule, type CouponRule, type PriceLine, type Promo, type Totals, type ZoneRule } from "@/lib/pricing";
+import { computeTotals, salePrice, freeSale, type BundleRule, type CouponRule, type PriceLine, type Promo, type Totals, type ZoneRule } from "@/lib/pricing";
 import { withParents } from "./data";
 
 type Tx = Prisma.TransactionClient | typeof db;
@@ -15,7 +15,7 @@ export type RawCart = NonNullable<Awaited<ReturnType<typeof loadCart>>>;
 
 export type CartLine = {
   id: string; variantId: string; productId: string; slug: string; code: string | null; nameEn: string; nameSi: string | null; size: string; color: string; colorSi: string | null; sku: string;
-  image: string | null; unit: number; was: number | null; cost: number; qty: number; stock: number; available: boolean; giftId: string | null; categoryIds: string[];
+  image: string | null; unit: number; was: number | null; cost: number; qty: number; stock: number; available: boolean; giftId: string | null; categoryIds: string[]; free: boolean;
 };
 export type CartGiftView = {
   id: string; toName: string | null; message: string | null; fee: number;
@@ -48,12 +48,12 @@ export async function priceCart(tx: Tx, cart: RawCart | null, zone: ZoneRule | n
   const lines: CartLine[] = (cart?.items ?? []).map((i) => {
     const v = i.variant, p = v.product;
     const categoryIds = withParents(p.categories.map((c) => c.categoryId), cats);
-    const s = salePrice(v.price ?? p.price, p.compareAt, categoryIds, promos);
+    const s = p.isFree ? freeSale(v.price ?? p.price) : salePrice(v.price ?? p.price, p.compareAt, categoryIds, promos);
     const sellable = p.status === "ACTIVE" && v.active && p.publishedAt <= new Date();
     return {
       id: i.id, variantId: v.id, productId: p.id, slug: p.slug, code: p.code, nameEn: p.nameEn, nameSi: p.nameSi, size: v.size, color: v.colorName, colorSi: v.colorNameSi, sku: v.sku,
       image: (p.images.find((x) => x.colorName && x.colorName === v.colorName) ?? p.images[0])?.url ?? null,
-      unit: s.price, was: s.was, cost: p.cost, qty: i.qty, stock: sellable ? v.stock : 0, available: sellable && v.stock >= wanted.get(v.id)!, giftId: i.giftId, categoryIds,
+      unit: s.price, was: s.was, cost: p.cost, qty: i.qty, stock: sellable ? v.stock : 0, available: sellable && v.stock >= wanted.get(v.id)!, giftId: i.giftId, categoryIds, free: p.isFree,
     };
   });
   const gifts: CartGiftView[] = (cart?.gifts ?? []).map((g) => {
@@ -65,7 +65,7 @@ export async function priceCart(tx: Tx, cart: RawCart | null, zone: ZoneRule | n
       ok: g.box.active && (g.wrap?.active ?? true) && (g.card?.active ?? true) && inside.length > 0 && inside.reduce((s, l) => s + l.qty, 0) <= g.box.maxItems,
     };
   });
-  const priceLines: PriceLine[] = lines.map((l) => ({ productId: l.productId, categoryIds: l.categoryIds, unit: l.unit, qty: l.qty, gift: !!l.giftId }));
+  const priceLines: PriceLine[] = lines.map((l) => ({ productId: l.productId, categoryIds: l.categoryIds, unit: l.unit, qty: l.qty, gift: !!l.giftId, free: l.free }));
   const totals = computeTotals({ lines: priceLines, giftFees: gifts.reduce((s, g) => s + g.fee, 0), bundles, coupon, zone });
   if (cart?.couponCode && !coupon) totals.couponProblem = "invalid";
   return {

@@ -49,7 +49,7 @@ export function CartPage({ cart }: { cart: PublicCart }) {
     <li className="flex gap-4 border-b py-5">
       <Link href={to(`/product/${l.slug}`)} className="relative block h-[7.5rem] w-24 shrink-0 bg-blush">{l.image && <Img src={l.image} alt="" fill sizes="96px" className="object-cover" />}</Link>
       <div className="min-w-0 flex-1">
-        <div className="flex justify-between gap-3"><Link href={to(`/product/${l.slug}`)} className="font-medium hover:text-burgundy">{tx(l.nameEn, l.nameSi)}</Link><span className="whitespace-nowrap">{money(l.unit * l.qty)}</span></div>
+        <div className="flex justify-between gap-3"><Link href={to(`/product/${l.slug}`)} className="font-medium hover:text-burgundy">{tx(l.nameEn, l.nameSi)}</Link><span className="whitespace-nowrap">{l.unit === 0 ? t("product.free") : money(l.unit * l.qty)}</span></div>
         <p className="text-muted">{label(l)}</p>
         {l.code && <p className="text-sm text-muted">{t("product.code")}: {l.code}</p>}
         {!l.available && <p role="alert" className="mt-1 text-danger">{l.stock ? t("cart.stockChanged", { n: l.stock }) : t("cart.soldOutLine")}</p>}

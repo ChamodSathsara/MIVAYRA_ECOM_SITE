@@ -47,7 +47,7 @@ async function writeOrder(tx: Tx, cart: CartView, d: OrderDetails, o: { userId: 
   const order = await tx.order.create({
     data: {
       ...d, token: randomBytes(18).toString("base64url"), userId: o.userId, source: o.source, locale: o.locale, paymentMethod: o.method,
-      subtotal: t.subtotal, bundleDiscount: t.bundleDiscount, couponDiscount: t.couponDiscount, couponCode: cart.couponCode, deliveryFee: t.deliveryFee!, total: t.total,
+      paymentStatus: t.total === 0 ? "PAID" : undefined, subtotal: t.subtotal, bundleDiscount: t.bundleDiscount, couponDiscount: t.couponDiscount, couponCode: cart.couponCode, deliveryFee: t.deliveryFee!, total: t.total,
       items: {
         create: [
           ...cart.lines.map((l) => ({
@@ -81,7 +81,7 @@ export async function placeOrder(token: string, d: OrderDetails, o: { userId: st
     const zone = await zoneFor(tx, d.district);
     if (!zone) throw new OrderError("zone", "We don't deliver to this district yet.");
     const cart = await priceCart(tx, raw, zone);
-    if (o.method === "COD" && (!zone.codAvailable || (o.codMax > 0 && cart.totals.total > o.codMax))) throw new OrderError("payment", "Cash on delivery isn't available for this order.");
+    if (cart.totals.total > 0 && o.method === "COD" && (!zone.codAvailable || (o.codMax > 0 && cart.totals.total > o.codMax))) throw new OrderError("payment", "Cash on delivery isn't available for this order.");
     const order = await writeOrder(tx, cart, d, { ...o, source: "WEB", by: null });
     await tx.cartItem.deleteMany({ where: { cartId: raw.id } });
     await tx.cartGift.deleteMany({ where: { cartId: raw.id } });
