@@ -17,7 +17,9 @@ export async function generateMetadata({ params, searchParams }: P): Promise<Met
   const q = flat(await searchParams);
   const filtered = FILTER_KEYS.some((k) => q[k]);
   const page = Number(q.page) > 1 && !filtered ? `?page=${Number(q.page)}` : "";
-  return pageMeta({ locale, path: `/category/${slug}${page}`, title: pick(locale, c.nameEn, c.nameSi), description: pick(locale, c.descEn, c.descSi), seo: { ...c.seo, noindex: filtered || c.seo.noindex }, image: c.image, hasSi: !!c.nameSi });
+  // An empty category is a thin page for search engines: keep it out of results until it has products.
+  const empty = !(await getCatalog()).some((p) => p.categoryIds.includes(c.id));
+  return pageMeta({ locale, path: `/category/${slug}${page}`, title: pick(locale, c.nameEn, c.nameSi), description: pick(locale, c.descEn, c.descSi), seo: { ...c.seo, noindex: filtered || empty || c.seo.noindex }, image: c.image, hasSi: !!c.nameSi });
 }
 export default async function CategoryPage({ params, searchParams }: P) {
   const { locale: l, slug } = await params, locale = asLocale(l);
